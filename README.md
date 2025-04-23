@@ -3,9 +3,14 @@ A website that helps you track if you friends listened to your playlists or song
 
 # Python dependencies
 Flask
+Flask-Cors
 Flask-Login
-psycopg2-binary
+Flask-JWT-Extended
+Flask-Admin
 Flask-WTF
 WTForms
+Flask-SQLAlchemy
+psycopg2-binary
 bcrypt
 python-dotenv
+postgresql@14
