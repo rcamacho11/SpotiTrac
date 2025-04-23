@@ -1,0 +1,33 @@
+:root {
+    --primary: #F7E7CE;
+    --light: #fff;
+  }
+  body { background: var(--light); font-family: sans-serif; }
+  .container { max-width: 400px; margin: 6rem auto; padding: 2rem; }
+  h2 { text-align: center; margin-bottom: 1.5rem; color: #333; }
+  .input {
+    width: 100%; padding: .75rem; margin: .5rem 0; border: 1px solid #ccc;
+    border-radius: 1rem; box-sizing: border-box;
+  }
+  .flower-btn {
+    display: block; margin: 1.5rem auto; padding: .75rem;
+    background: var(--primary); color: #333; border: none;
+    position: relative; width: 120px; height: 120px;
+    border-radius: 50%; /* circle base */
+  }
+  /* petal decoration: using :before/:after and box-shadows */
+  .flower-btn {
+    border-radius: 50%;
+    box-shadow:
+      0 -90px 0 -20px var(--primary),
+      63px -63px 0 -20px var(--primary),
+      90px 0 0 -20px var(--primary),
+      63px 63px 0 -20px var(--primary),
+      0 90px 0 -20px var(--primary),
+      -63px 63px 0 -20px var(--primary),
+      -90px 0 0 -20px var(--primary),
+      -63px -63px 0 -20px var(--primary);
+  }
+  .flower-btn:hover { transform: scale(1.05); cursor: pointer; }
+  .toggle-link { text-align: center; margin-top: 1rem; }
+  .toggle-link a { color: var(--primary); text-decoration: none; font-weight: bold; }
