@@ -9,7 +9,8 @@ export default function Signup({ switchToLogin }) {
   const handleSubmit = async e => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:5000/api/signup', { username, password });
+      const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const res = await axios.post(`${API_BASE_URL}/api/login`, { username, password });
       setMessage('Signup successful! Please log in.');
     } catch (err) {
       setMessage(err.response?.data?.message || 'An error occurred.');
