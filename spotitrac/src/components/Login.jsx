@@ -20,19 +20,27 @@ const Login = ({ setAuth }) => {
     e.preventDefault();
     
     try {
-      // Here you would connect to your Flask backend
-      // This is a placeholder for the actual API call
+      // DEMO MODE: Skip API call and just simulate successful login
+      // When your backend is ready, uncomment this code
+      /*
       const response = await fetch('http://localhost:5000/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
       
-      // Simulate successful login for demonstration
-      // In production, you would check the actual response
-      // const parseRes = await response.json();
+      const parseRes = await response.json();
+      if (parseRes.token) {
+        localStorage.setItem('token', parseRes.token);
+        setAuth(true);
+      } else {
+        setError(parseRes.message || 'Invalid credentials');
+        return;
+      }
+      */
       
-      // For now, we'll just simulate a successful login
+      // DEMO MODE: Always succeed in demo mode
+      console.log('Demo login successful:', { email, password });
       localStorage.setItem('token', 'fake-jwt-token');
       setAuth(true);
       

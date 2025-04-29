@@ -2,7 +2,7 @@
 .home-container {
     min-height: 100vh;
     /* CUSTOMIZATION: Change home page background color here */
-    background-color: #f9f9f9;
+    background-color: #ffffff;
   }
   
   .navbar {
@@ -11,13 +11,13 @@
     align-items: center;
     padding: 1rem 2rem;
     /* CUSTOMIZATION: Change navbar background color here */
-    background-color: #4a90e2;
+    background-color: #fad10a;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
   
   .nav-logo {
     /* CUSTOMIZATION: Change logo text color here */
-    color: white;
+    color: rgb(0, 0, 0);
     font-size: 1.5rem;
     font-weight: bold;
   }
@@ -30,7 +30,7 @@
     font-weight: bold;
     /* CUSTOMIZATION: Change logout button colors here */
     background-color: white;
-    color: #4a90e2;
+    color: #ffc512;
     transition: all 0.3s;
   }
   
