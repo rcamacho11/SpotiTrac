@@ -1,0 +1,91 @@
+/* Auth.css - Styles for Login and Signup components */
+.auth-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    /* CUSTOMIZATION: Change the background color here */
+    background-color: #f5f5f5;
+  }
+  
+  .auth-title {
+    margin-bottom: 1.5rem;
+    /* CUSTOMIZATION: Change the title color here */
+    color: #333;
+    font-size: 2rem;
+  }
+  
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem;
+    border-radius: 8px;
+    /* CUSTOMIZATION: Change form background color here */
+    background-color: #fff;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  .auth-input {
+    padding: 12px;
+    margin-bottom: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+  }
+  
+  .auth-input:focus {
+    outline: none;
+    /* CUSTOMIZATION: Change input focus border color here */
+    border-color: #4a90e2;
+  }
+  
+  .auth-button {
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    /* CUSTOMIZATION: Change button background color here */
+    background-color: #4a90e2;
+    /* CUSTOMIZATION: Change button text color here */
+    color: white;
+    transition: background-color 0.3s;
+  }
+  
+  .auth-button:hover {
+    /* CUSTOMIZATION: Change button hover color here */
+    background-color: #3a80d2;
+  }
+  
+  .auth-redirect {
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+    /* CUSTOMIZATION: Change text color here */
+    color: #666;
+  }
+  
+  .auth-redirect a {
+    /* CUSTOMIZATION: Change link color here */
+    color: #4a90e2;
+    text-decoration: none;
+  }
+  
+  .auth-redirect a:hover {
+    text-decoration: underline;
+  }
+  
+  .error-message {
+    margin-bottom: 1rem;
+    padding: 10px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    border-radius: 4px;
+    /* CUSTOMIZATION: Change error message colors here */
+    background-color: #ffebee;
+    color: #c62828;
+  }
+  
