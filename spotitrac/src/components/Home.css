@@ -105,3 +105,11 @@
 .tracks-list li {
   margin-bottom: 10px;
 }
+
+.playlist-card img {
+  flex-shrink: 0;
+}
+
+.tracks-list img {
+  flex-shrink: 0;
+}

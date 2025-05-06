@@ -95,3 +95,8 @@
 .dropdown-item:hover {
   background-color: #f0f0f0;
 }
+
+.tracks-list li:hover {
+  background-color: #f5f5f5;
+  border-radius: 6px;
+}
