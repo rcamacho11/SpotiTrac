@@ -1,7 +1,7 @@
 // services/spotifyAuth.js
 
-const clientId = "YOUR_SPOTIFY_CLIENT_ID";  // 🔄 Replace this
-const redirectUri = "http://127.0.0.1:3000/";  // ✅ Must match your Spotify dashboard
+const clientId = "8211a06954d64955bf6713697deef133"; //  Replace with your actual client ID
+const redirectUri = "http://127.0.0.1:3000/home";  // ✅ Must match your Spotify dashboard
 
 // Redirect to Spotify to start OAuth
 export async function redirectToAuthCodeFlow() {
