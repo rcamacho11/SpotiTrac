@@ -1,4 +1,3 @@
-/* Layout wrapper */
 .home-wrapper {
   display: flex;
   height: 100vh;
@@ -8,7 +7,6 @@
   overflow: hidden;
 }
 
-/* Sidebar */
 .sidebar {
   background-color: black;
   width: 80px;
@@ -19,7 +17,6 @@
   gap: 20px;
 }
 
-/* Circle buttons */
 .circle-button {
   width: 50px;
   height: 50px;
@@ -51,19 +48,16 @@
   background-color: #a14cb3;
 }
 
-/* Main content */
 .main-content {
   flex-grow: 1;
   padding: 40px;
   display: flex;
   flex-direction: column;
   gap: 20px;
-  overflow-y: auto; /* Add this */
-  max-height: 100vh; /*  Ensure it respects screen height */
+  overflow-y: auto;
+  max-height: 100vh;
 }
 
-
-/* Playlist cards */
 .playlist-card {
   background-color: #f7c948;
   padding: 30px 40px;
@@ -81,12 +75,10 @@
   cursor: pointer;
 }
 
-/* Highlight selected card */
 .playlist-card.selected {
   border: 2px solid black;
 }
 
-/* Hover effect */
 .playlist-card:hover {
   background-color: #ffd768;
 }
@@ -107,10 +99,7 @@
   margin-bottom: 10px;
 }
 
-.playlist-card img {
-  flex-shrink: 0;
-}
-
+.playlist-card img,
 .tracks-list img {
   flex-shrink: 0;
 }

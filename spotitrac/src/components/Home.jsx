@@ -1,4 +1,3 @@
-// components/Home.jsx
 import React, { useEffect, useState } from 'react';
 import './Home.css';
 import {
@@ -25,7 +24,6 @@ const Home = ({ setAuth }) => {
         const token = await getAccessToken(code);
         localStorage.setItem("token", token);
         setAuth(true);
-
         const profileData = await fetchSpotifyProfile(token);
         setProfile(profileData);
       } else {
@@ -36,7 +34,6 @@ const Home = ({ setAuth }) => {
         }
       }
     }
-
     handleAuth();
   }, [setAuth]);
 
@@ -48,8 +45,7 @@ const Home = ({ setAuth }) => {
     }
 
     const data = await fetchUserPlaylists(token);
-
-    if (data && data.items && data.items.length > 0) {
+    if (data?.items?.length > 0) {
       const spotifyFormatted = data.items.map((item) => ({
         id: item.id,
         title: item.name,
@@ -68,8 +64,7 @@ const Home = ({ setAuth }) => {
   const handleSelectPlaylist = async (playlist, index) => {
     setSelectedIndex(index);
     const data = await fetchPlaylistTracks(playlist.id);
-
-    if (data && data.items) {
+    if (data?.items) {
       const formattedTracks = data.items.map((trackItem, idx) => {
         const id = `${playlist.id}-${idx}`;
         return {
@@ -92,7 +87,7 @@ const Home = ({ setAuth }) => {
           comments: [],
           currentComment: '',
           replyInputs: {},
-          viewed: false // 🆕 mark as not viewed initially
+          viewed: false
         };
       });
       setSongFeedback(feedbackInit);
@@ -103,30 +98,17 @@ const Home = ({ setAuth }) => {
 
   const handleLike = (trackId) => {
     setSongFeedback(prev => {
-      const prevFeedback = prev[trackId];
-      const isLiked = prevFeedback.like;
-      const isDisliked = prevFeedback.dislike;
-
-      let newLikes = prevFeedback.likes;
-      let newDislikes = prevFeedback.dislikes;
-
-      if (isLiked) {
-        newLikes -= 1;
-      } else {
-        newLikes += 1;
-        if (isDisliked) {
-          newDislikes -= 1;
-        }
-      }
-
+      const fb = prev[trackId];
+      const isLiked = fb.like;
+      const isDisliked = fb.dislike;
       return {
         ...prev,
         [trackId]: {
-          ...prevFeedback,
+          ...fb,
           like: !isLiked,
           dislike: false,
-          likes: newLikes,
-          dislikes: newDislikes
+          likes: isLiked ? fb.likes - 1 : fb.likes + 1,
+          dislikes: isDisliked ? fb.dislikes - 1 : fb.dislikes
         }
       };
     });
@@ -134,30 +116,17 @@ const Home = ({ setAuth }) => {
 
   const handleDislike = (trackId) => {
     setSongFeedback(prev => {
-      const prevFeedback = prev[trackId];
-      const isDisliked = prevFeedback.dislike;
-      const isLiked = prevFeedback.like;
-
-      let newLikes = prevFeedback.likes;
-      let newDislikes = prevFeedback.dislikes;
-
-      if (isDisliked) {
-        newDislikes -= 1;
-      } else {
-        newDislikes += 1;
-        if (isLiked) {
-          newLikes -= 1;
-        }
-      }
-
+      const fb = prev[trackId];
+      const isDisliked = fb.dislike;
+      const isLiked = fb.like;
       return {
         ...prev,
         [trackId]: {
-          ...prevFeedback,
+          ...fb,
           dislike: !isDisliked,
           like: false,
-          likes: newLikes,
-          dislikes: newDislikes
+          dislikes: isDisliked ? fb.dislikes - 1 : fb.dislikes + 1,
+          likes: isLiked ? fb.likes - 1 : fb.likes
         }
       };
     });
@@ -166,19 +135,14 @@ const Home = ({ setAuth }) => {
   const handleCommentInputChange = (trackId, value) => {
     setSongFeedback(prev => ({
       ...prev,
-      [trackId]: {
-        ...prev[trackId],
-        currentComment: value
-      }
+      [trackId]: { ...prev[trackId], currentComment: value }
     }));
   };
 
   const handlePostComment = (trackId) => {
     const trimmed = songFeedback[trackId].currentComment.trim();
-    if (trimmed === '') return;
-
+    if (!trimmed) return;
     const newComment = { text: trimmed, replies: [] };
-
     setSongFeedback(prev => ({
       ...prev,
       [trackId]: {
@@ -194,33 +158,25 @@ const Home = ({ setAuth }) => {
       ...prev,
       [trackId]: {
         ...prev[trackId],
-        replyInputs: {
-          ...prev[trackId].replyInputs,
-          [commentIdx]: value
-        }
+        replyInputs: { ...prev[trackId].replyInputs, [commentIdx]: value }
       }
     }));
   };
 
   const handlePostReply = (trackId, commentIdx) => {
     const replyText = (songFeedback[trackId].replyInputs?.[commentIdx] || '').trim();
-    if (replyText === '') return;
-
+    if (!replyText) return;
     const updatedComments = [...songFeedback[trackId].comments];
     updatedComments[commentIdx] = {
       ...updatedComments[commentIdx],
       replies: [...updatedComments[commentIdx].replies, replyText]
     };
-
     setSongFeedback(prev => ({
       ...prev,
       [trackId]: {
         ...prev[trackId],
         comments: updatedComments,
-        replyInputs: {
-          ...prev[trackId].replyInputs,
-          [commentIdx]: ''
-        }
+        replyInputs: { ...prev[trackId].replyInputs, [commentIdx]: '' }
       }
     }));
   };
@@ -228,10 +184,7 @@ const Home = ({ setAuth }) => {
   const handleSongClick = (trackId) => {
     setSongFeedback(prev => ({
       ...prev,
-      [trackId]: {
-        ...prev[trackId],
-        viewed: true // 🆕 mark as viewed when clicked
-      }
+      [trackId]: { ...prev[trackId], viewed: true }
     }));
   };
 
@@ -279,7 +232,6 @@ const Home = ({ setAuth }) => {
             )}
           </div>
         )}
-
         {profile && (
           <button onClick={handleFetchSpotifyPlaylists} style={{ marginTop: '1rem' }}>
             Load My Spotify Playlists
@@ -290,7 +242,7 @@ const Home = ({ setAuth }) => {
       <div className="main-content">
         {playlists.map((playlist, index) => (
           <div
-            key={`playlist-${index}`}
+            key={playlist.id}
             className={`playlist-card ${selectedIndex === index ? 'selected' : ''}`}
             onClick={() => handleSelectPlaylist(playlist, index)}
             onDoubleClick={() => window.open(playlist.link, '_blank')}
@@ -330,15 +282,14 @@ const Home = ({ setAuth }) => {
                         style={{ width: '50px', height: '50px', borderRadius: '6px', objectFit: 'cover' }}
                       />
                     )}
-                      <a
-                        href={track.link}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => handleSongClick(track.id)} // ✅ trigger viewed state
-                      >
-                        {track.name} - {track.artist}
-                      </a>
-
+                    <a
+                      href={track.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => handleSongClick(track.id)}
+                    >
+                      {track.name} - {track.artist}
+                    </a>
                     <span style={{ marginLeft: 'auto', fontSize: '20px' }}>
                       {songFeedback[track.id]?.viewed ? (
                         <span style={{ color: '#4a90e2' }}>✔️</span>
