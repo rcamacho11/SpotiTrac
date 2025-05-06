@@ -93,7 +93,7 @@ export async function fetchUserPlaylists() {
     return data;
 }
 
-// === Helper functions for PKCE ===
+// Helper functions for PKCE
 function generateCodeVerifier(length) {
     let text = '';
     const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -108,4 +108,27 @@ async function generateCodeChallenge(codeVerifier) {
     const digest = await window.crypto.subtle.digest('SHA-256', data);
     return btoa(String.fromCharCode(...new Uint8Array(digest)))
         .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+// Get tracks of a specific playlist
+export async function fetchPlaylistTracks(playlistId) {
+    const accessToken = localStorage.getItem('access_token');
+    if (!accessToken) {
+        console.error('No access token found.');
+        return null;
+    }
+
+    const response = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}/tracks`, {
+        headers: {
+            Authorization: 'Bearer ' + accessToken
+        }
+    });
+
+    if (!response.ok) {
+        console.error('Spotify playlist tracks fetch error:', response.status, response.statusText);
+        return null;
+    }
+
+    const data = await response.json();
+    return data;
 }

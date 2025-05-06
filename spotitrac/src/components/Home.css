@@ -89,3 +89,19 @@
 .playlist-card:hover {
   background-color: #ffd768;
 }
+
+.tracks-list {
+  margin-top: 20px;
+  width: 100%;
+  max-width: 600px;
+  text-align: left;
+}
+
+.tracks-list ul {
+  list-style: none;
+  padding: 0;
+}
+
+.tracks-list li {
+  margin-bottom: 10px;
+}
