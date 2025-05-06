@@ -1,9 +1,9 @@
 // services/spotifyAuth.js
 
-const clientId = "8211a06954d64955bf6713697deef133"; //  Replace with your actual client ID
-const redirectUri = "http://127.0.0.1:3000/"; // Adjust as needed for production
+const clientId = "YOUR_SPOTIFY_CLIENT_ID";  // 🔄 Replace this
+const redirectUri = "http://127.0.0.1:3000/";  // ✅ Must match your Spotify dashboard
 
-// === Redirect user to Spotify Authorization ===
+// Redirect to Spotify to start OAuth
 export async function redirectToAuthCodeFlow() {
     const verifier = generateCodeVerifier(128);
     const challenge = await generateCodeChallenge(verifier);
@@ -21,7 +21,7 @@ export async function redirectToAuthCodeFlow() {
     window.location = `https://accounts.spotify.com/authorize?${params.toString()}`;
 }
 
-// === Exchange Code for Access Token ===
+// Exchange code for access token and save it
 export async function getAccessToken(code) {
     const verifier = localStorage.getItem("verifier");
     const params = new URLSearchParams();
@@ -38,29 +38,65 @@ export async function getAccessToken(code) {
     });
 
     const data = await result.json();
+    console.log('Access token response:', data);
+
+    if (data.access_token) {
+        localStorage.setItem('access_token', data.access_token);
+    }
+
     return data.access_token;
 }
 
-// === Fetch User Profile ===
-export async function fetchSpotifyProfile(token) {
-    const result = await fetch("https://api.spotify.com/v1/me", {
-        headers: { Authorization: `Bearer ${token}` }
+// Helper: Get user profile
+export async function fetchSpotifyProfile() {
+    const accessToken = localStorage.getItem('access_token');
+    if (!accessToken) {
+        console.error('No access token found.');
+        return null;
+    }
+
+    const response = await fetch('https://api.spotify.com/v1/me', {
+        headers: {
+            Authorization: 'Bearer ' + accessToken
+        }
     });
-    return await result.json();
+
+    if (!response.ok) {
+        console.error('Spotify profile fetch error:', response.status, response.statusText);
+        return null;
+    }
+
+    const data = await response.json();
+    return data;
 }
 
-// === Fetch User Playlists ===
-export async function fetchUserPlaylists(token) {
-    const result = await fetch("https://api.spotify.com/v1/me/playlists", {
-        headers: { Authorization: `Bearer ${token}` }
+// Helper: Get user playlists
+export async function fetchUserPlaylists() {
+    const accessToken = localStorage.getItem('access_token');
+    if (!accessToken) {
+        console.error('No access token found.');
+        return null;
+    }
+
+    const response = await fetch('https://api.spotify.com/v1/me/playlists', {
+        headers: {
+            Authorization: 'Bearer ' + accessToken
+        }
     });
-    return await result.json();
+
+    if (!response.ok) {
+        console.error('Spotify playlists fetch error:', response.status, response.statusText);
+        return null;
+    }
+
+    const data = await response.json();
+    return data;
 }
 
-// === Helper Functions ===
+// === Helper functions for PKCE ===
 function generateCodeVerifier(length) {
     let text = '';
-    let possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     for (let i = 0; i < length; i++) {
         text += possible.charAt(Math.floor(Math.random() * possible.length));
     }

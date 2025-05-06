@@ -1,35 +1,33 @@
 // components/Home.jsx
 import React, { useEffect, useState } from 'react';
 import './Home.css';
-import { getAccessToken, fetchSpotifyProfile, fetchUserPlaylists } from '../services/spotifyAuth';
+import { getAccessToken, fetchSpotifyProfile, fetchUserPlaylists, redirectToAuthCodeFlow } from '../services/spotifyAuth';
 
 const Home = ({ setAuth }) => {
   const [profile, setProfile] = useState(null);
-  const [spotifyPlaylists, setSpotifyPlaylists] = useState([]);
-  const [playlists, setPlaylists] = useState([
-    { title: 'Playlist 1: Likes/Dislikes and Comments', link: 'https://example.com/playlist1' },
-    { title: 'Playlist 2: Another Playlist Example', link: 'https://example.com/playlist2' }
-  ]);
-
+  const [playlists, setPlaylists] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(null);
 
-  // === 1️⃣ Spotify Auth + Profile Fetch ===
+  // === Spotify Auth + Profile Fetch ===
   useEffect(() => {
     async function handleAuth() {
       const params = new URLSearchParams(window.location.search);
       const code = params.get("code");
 
       if (code) {
+        console.log('Exchanging code for token...');
         const token = await getAccessToken(code);
         localStorage.setItem("token", token);
         setAuth(true);
 
         const profileData = await fetchSpotifyProfile(token);
+        console.log('Fetched profile:', profileData);
         setProfile(profileData);
       } else {
         const token = localStorage.getItem("token");
         if (token) {
           const profileData = await fetchSpotifyProfile(token);
+          console.log('Fetched profile:', profileData);
           setProfile(profileData);
         }
       }
@@ -38,7 +36,7 @@ const Home = ({ setAuth }) => {
     handleAuth();
   }, [setAuth]);
 
-  // === 2️⃣ Fetch Spotify Playlists ===
+  // === Fetch Spotify Playlists ===
   const handleFetchSpotifyPlaylists = async () => {
     const token = localStorage.getItem('token');
     if (!token) {
@@ -47,47 +45,17 @@ const Home = ({ setAuth }) => {
     }
 
     const data = await fetchUserPlaylists(token);
-    if (data && data.items) {
-      setSpotifyPlaylists(data.items);
+    console.log("Fetched Spotify playlists:", data);
+
+    if (data && data.items && data.items.length > 0) {
+      const spotifyFormatted = data.items.map((item) => ({
+        title: item.name,
+        link: item.external_urls?.spotify || '#'
+      }));
+      setPlaylists(spotifyFormatted);
+      setSelectedIndex(null);
     } else {
       alert('No playlists found or error fetching playlists.');
-    }
-  };
-
-  // ➕ Add Playlist
-  const handleAdd = () => {
-    const title = prompt('Enter playlist title:');
-    const link = prompt('Enter playlist link (URL):');
-    if (title && link) {
-      setPlaylists([...playlists, { title, link }]);
-    }
-  };
-
-  // ✏️ Edit Playlist
-  const handleEdit = () => {
-    if (selectedIndex === null) {
-      alert('Please select a playlist to edit.');
-      return;
-    }
-    const title = prompt('Enter new playlist title:', playlists[selectedIndex].title);
-    const link = prompt('Enter new playlist link (URL):', playlists[selectedIndex].link);
-    if (title && link) {
-      const updated = [...playlists];
-      updated[selectedIndex] = { title, link };
-      setPlaylists(updated);
-    }
-  };
-
-  // 🗑️ Delete Playlist
-  const handleDelete = () => {
-    if (selectedIndex === null) {
-      alert('Please select a playlist to delete.');
-      return;
-    }
-    if (window.confirm('Are you sure you want to delete this playlist?')) {
-      const updated = playlists.filter((_, idx) => idx !== selectedIndex);
-      setPlaylists(updated);
-      setSelectedIndex(null);
     }
   };
 
@@ -96,7 +64,24 @@ const Home = ({ setAuth }) => {
       {/* === Spotify Profile Section === */}
       <div className="spotify-profile">
         {!profile ? (
-          <div>Loading Spotify profile...</div>
+          <div>
+            <p>You are not logged in with Spotify.</p>
+            <button
+              onClick={redirectToAuthCodeFlow}
+              style={{
+                marginTop: '1rem',
+                backgroundColor: '#1DB954',
+                color: 'white',
+                padding: '10px 20px',
+                border: 'none',
+                borderRadius: '30px',
+                fontSize: '16px',
+                cursor: 'pointer'
+              }}
+            >
+              Login with Spotify
+            </button>
+          </div>
         ) : (
           <div>
             <h2>Welcome, {profile.display_name}!</h2>
@@ -125,43 +110,24 @@ const Home = ({ setAuth }) => {
           </div>
         )}
 
-        {/* Fetch Spotify Playlists */}
-        <button onClick={handleFetchSpotifyPlaylists} style={{ marginTop: '1rem' }}>
-          Load My Spotify Playlists
-        </button>
-      </div>
-
-      {/* === Sidebar Buttons === */}
-      <div className="sidebar">
-        <div className="circle-button yellow" onClick={handleAdd}>Add</div>
-        <div className="circle-button blue" onClick={handleEdit}>Edit</div>
-        <div className="circle-button purple" onClick={handleDelete}>Delete</div>
+        {profile && (
+          <button onClick={handleFetchSpotifyPlaylists} style={{ marginTop: '1rem' }}>
+            Load My Spotify Playlists
+          </button>
+        )}
       </div>
 
       {/* === Playlist Cards === */}
       <div className="main-content">
-        {/* Your Manual Playlists */}
         {playlists.map((playlist, index) => (
           <div
-            key={`manual-${index}`}
+            key={`playlist-${index}`}
             className={`playlist-card ${selectedIndex === index ? 'selected' : ''}`}
             onClick={() => setSelectedIndex(index)}
             onDoubleClick={() => window.open(playlist.link, '_blank')}
             title="Double-click to open playlist"
           >
             {playlist.title}
-          </div>
-        ))}
-
-        {/* Spotify Fetched Playlists */}
-        {spotifyPlaylists.map((playlist, index) => (
-          <div
-            key={`spotify-${index}`}
-            className="playlist-card spotify-card"
-            onDoubleClick={() => window.open(playlist.external_urls?.spotify, '_blank')}
-            title="Double-click to open playlist"
-          >
-            {playlist.name}
           </div>
         ))}
       </div>
