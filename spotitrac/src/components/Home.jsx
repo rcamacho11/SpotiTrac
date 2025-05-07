@@ -15,7 +15,6 @@ const Home = ({ setAuth }) => {
   const [tracks, setTracks] = useState([]);
   const [songFeedback, setSongFeedback] = useState({});
 
-  // 🔥 Mock data for Top Friends + Activity Stats
   const topFriends = [
     { username: 'user123', listens: 57, image: 'https://via.placeholder.com/50' },
     { username: 'bananaluvr', listens: 23, image: 'https://via.placeholder.com/50' },
@@ -222,6 +221,13 @@ const Home = ({ setAuth }) => {
     }));
   };
 
+  const handleSongClick = (trackId) => {
+    setSongFeedback(prev => ({
+      ...prev,
+      [trackId]: { ...prev[trackId], viewed: true }
+    }));
+  };
+
   return (
     <div className="home-wrapper">
       <div className="spotify-profile">
@@ -272,7 +278,7 @@ const Home = ({ setAuth }) => {
       </div>
 
       <div className="main-content">
-        {/* 🔥 New Social Stats Section */}
+        {/* Top Friends + Stats */}
         <div className="social-stats" style={{ marginBottom: '30px' }}>
           <div className="top-friends" style={{
             background: 'black',
@@ -337,7 +343,7 @@ const Home = ({ setAuth }) => {
           </div>
         </div>
 
-        {/* Existing Playlist Section */}
+        {/* Playlist Cards */}
         {playlists.map((playlist, index) => (
           <div
             key={playlist.id}
@@ -358,7 +364,99 @@ const Home = ({ setAuth }) => {
           </div>
         ))}
 
-        {/* The rest of your code for tracks & comments stays unchanged */}
+        {/* Tracks + Comments */}
+        {selectedIndex !== null && tracks.length > 0 && (
+          <div className="tracks-list">
+            <h3>Songs in "{playlists[selectedIndex].title}"</h3>
+            <ul>
+              {tracks.map((track) => (
+                <li key={track.id} style={{ marginBottom: '25px' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      cursor: 'pointer'
+                    }}
+                    onClick={() => handleSongClick(track.id)}
+                  >
+                    {track.image && (
+                      <img
+                        src={track.image}
+                        alt="Song Cover"
+                        style={{ width: '50px', height: '50px', borderRadius: '6px', objectFit: 'cover' }}
+                      />
+                    )}
+                    <a
+                      href={track.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => handleSongClick(track.id)}
+                    >
+                      {track.name} - {track.artist}
+                    </a>
+                  </div>
+                  <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <button
+                      onClick={() => handleLike(track.id)}
+                      style={{
+                        backgroundColor: songFeedback[track.id]?.like ? '#1DB954' : '#e0e0e0',
+                        padding: '5px 10px',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      👍 Like
+                    </button>
+                    <span>{songFeedback[track.id]?.likes || 0}</span>
+                    <button
+                      onClick={() => handleDislike(track.id)}
+                      style={{
+                        backgroundColor: songFeedback[track.id]?.dislike ? '#e74c3c' : '#e0e0e0',
+                        padding: '5px 10px',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      👎 Dislike
+                    </button>
+                    <span>{songFeedback[track.id]?.dislikes || 0}</span>
+                  </div>
+                  <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
+                    <input
+                      type="text"
+                      placeholder="Add a comment..."
+                      value={songFeedback[track.id]?.currentComment || ''}
+                      onChange={(e) => handleCommentInputChange(track.id, e.target.value)}
+                      style={{
+                        width: '100%',
+                        maxWidth: '300px',
+                        padding: '6px',
+                        borderRadius: '4px',
+                        border: '1px solid #ccc'
+                      }}
+                    />
+                    <button
+                      onClick={() => handlePostComment(track.id)}
+                      style={{
+                        padding: '6px 12px',
+                        border: 'none',
+                        borderRadius: '4px',
+                        backgroundColor: '#4a90e2',
+                        color: 'white',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      Post
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );
