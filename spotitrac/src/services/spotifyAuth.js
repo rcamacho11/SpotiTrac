@@ -1,7 +1,7 @@
 // services/spotifyAuth.js
 
-const clientId = "8211a06954d64955bf6713697deef133"; //  Replace with your actual client ID
-const redirectUri = "http://127.0.0.1:3000/home";  // ✅ Must match your Spotify dashboard
+const clientId = "8211a06954d64955bf6713697deef133"; // Replace with your actual client ID
+const redirectUri = "http://127.0.0.1:3000/home";  // Must match your Spotify dashboard
 
 // Redirect to Spotify to start OAuth
 export async function redirectToAuthCodeFlow() {
@@ -14,14 +14,14 @@ export async function redirectToAuthCodeFlow() {
     params.append("client_id", clientId);
     params.append("response_type", "code");
     params.append("redirect_uri", redirectUri);
-    params.append("scope", "user-read-private user-read-email playlist-read-private");
+    params.append("scope", "user-read-private user-read-email playlist-read-private streaming user-read-playback-state user-modify-playback-state");
     params.append("code_challenge_method", "S256");
     params.append("code_challenge", challenge);
+    params.append("show_dialog", "true"); // Optional: force login dialog every time
 
     window.location = `https://accounts.spotify.com/authorize?${params.toString()}`;
 }
 
-// Exchange code for access token and save it
 export async function getAccessToken(code) {
     const verifier = localStorage.getItem("verifier");
     const params = new URLSearchParams();
@@ -67,7 +67,12 @@ export async function fetchSpotifyProfile() {
     }
 
     const data = await response.json();
-    return data;
+
+    if (data?.id) {
+        localStorage.setItem('spotify_user_id', data.id);
+    }
+
+    return data;    
 }
 
 // Helper: Get user playlists
@@ -93,7 +98,7 @@ export async function fetchUserPlaylists() {
     return data;
 }
 
-// Helper functions for PKCE
+// PKCE helpers
 function generateCodeVerifier(length) {
     let text = '';
     const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';

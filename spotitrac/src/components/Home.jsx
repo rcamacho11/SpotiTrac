@@ -78,12 +78,6 @@ const Home = ({ setAuth }) => {
   }, [setAuth]);
 
   const handleFetchSpotifyPlaylists = async () => {
-    const token = localStorage.getItem('access_token');
-    if (!token) {
-      console.error('No access token found.');
-      return;
-    }
-
     const data = await fetchUserPlaylists();
     if (data?.items?.length > 0) {
       const spotifyFormatted = data.items.map((item) => ({
@@ -107,13 +101,8 @@ const Home = ({ setAuth }) => {
     if (data?.items) {
       const formattedTracks = data.items.map((trackItem, idx) => {
         const id = `${playlist.id}-${idx}`;
-        return {
-          id,
-          name: trackItem.track.name,
-          artist: trackItem.track.artists.map((a) => a.name).join(', '),
-          link: trackItem.track.external_urls.spotify,
-          image: trackItem.track.album.images?.[0]?.url || null
-        };
+        const link = trackItem.track.external_urls?.spotify || '';
+        return { id, link };
       });
       setTracks(formattedTracks);
 
@@ -126,8 +115,7 @@ const Home = ({ setAuth }) => {
           dislikes: 0,
           comments: [],
           currentComment: '',
-          replyInputs: {},
-          viewed: false
+          replyInputs: {}
         };
       });
       setSongFeedback(feedbackInit);
@@ -190,41 +178,6 @@ const Home = ({ setAuth }) => {
         comments: [...prev[trackId].comments, newComment],
         currentComment: ''
       }
-    }));
-  };
-
-  const handleReplyInputChange = (trackId, commentIdx, value) => {
-    setSongFeedback(prev => ({
-      ...prev,
-      [trackId]: {
-        ...prev[trackId],
-        replyInputs: { ...prev[trackId].replyInputs, [commentIdx]: value }
-      }
-    }));
-  };
-
-  const handlePostReply = (trackId, commentIdx) => {
-    const replyText = (songFeedback[trackId].replyInputs?.[commentIdx] || '').trim();
-    if (!replyText) return;
-    const updatedComments = [...songFeedback[trackId].comments];
-    updatedComments[commentIdx] = {
-      ...updatedComments[commentIdx],
-      replies: [...updatedComments[commentIdx].replies, replyText]
-    };
-    setSongFeedback(prev => ({
-      ...prev,
-      [trackId]: {
-        ...prev[trackId],
-        comments: updatedComments,
-        replyInputs: { ...prev[trackId].replyInputs, [commentIdx]: '' }
-      }
-    }));
-  };
-
-  const handleSongClick = (trackId) => {
-    setSongFeedback(prev => ({
-      ...prev,
-      [trackId]: { ...prev[trackId], viewed: true }
     }));
   };
 
@@ -364,96 +317,89 @@ const Home = ({ setAuth }) => {
           </div>
         ))}
 
-        {/* Tracks + Comments */}
+        {/* Tracks with Embedded Players */}
         {selectedIndex !== null && tracks.length > 0 && (
           <div className="tracks-list">
             <h3>Songs in "{playlists[selectedIndex].title}"</h3>
             <ul>
-              {tracks.map((track) => (
-                <li key={track.id} style={{ marginBottom: '25px' }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      cursor: 'pointer'
-                    }}
-                    onClick={() => handleSongClick(track.id)}
-                  >
-                    {track.image && (
-                      <img
-                        src={track.image}
-                        alt="Song Cover"
-                        style={{ width: '50px', height: '50px', borderRadius: '6px', objectFit: 'cover' }}
-                      />
+              {tracks.map((track) => {
+                console.log('Rendering track:', track);
+                return (
+                  <li key={track.id} style={{ marginBottom: '25px' }}>
+                    {/* Only render the iframe if link is valid */}
+                    {track.link && (
+                      <iframe
+                        src={`https://open.spotify.com/embed/track/${track.link.split('/track/')[1]?.split('?')[0]}`}
+                        width="100%"
+                        height="80"
+                        frameBorder="0"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        loading="lazy"
+                        title={`Spotify player for ${track.id}`}
+                        style={{ borderRadius: '12px', marginTop: '8px' }}
+                      ></iframe>
                     )}
-                    <a
-                      href={track.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() => handleSongClick(track.id)}
-                    >
-                      {track.name} - {track.artist}
-                    </a>
-                  </div>
-                  <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <button
-                      onClick={() => handleLike(track.id)}
-                      style={{
-                        backgroundColor: songFeedback[track.id]?.like ? '#1DB954' : '#e0e0e0',
-                        padding: '5px 10px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      👍 Like
-                    </button>
-                    <span>{songFeedback[track.id]?.likes || 0}</span>
-                    <button
-                      onClick={() => handleDislike(track.id)}
-                      style={{
-                        backgroundColor: songFeedback[track.id]?.dislike ? '#e74c3c' : '#e0e0e0',
-                        padding: '5px 10px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      👎 Dislike
-                    </button>
-                    <span>{songFeedback[track.id]?.dislikes || 0}</span>
-                  </div>
-                  <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
-                    <input
-                      type="text"
-                      placeholder="Add a comment..."
-                      value={songFeedback[track.id]?.currentComment || ''}
-                      onChange={(e) => handleCommentInputChange(track.id, e.target.value)}
-                      style={{
-                        width: '100%',
-                        maxWidth: '300px',
-                        padding: '6px',
-                        borderRadius: '4px',
-                        border: '1px solid #ccc'
-                      }}
-                    />
-                    <button
-                      onClick={() => handlePostComment(track.id)}
-                      style={{
-                        padding: '6px 12px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        backgroundColor: '#4a90e2',
-                        color: 'white',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      Post
-                    </button>
-                  </div>
-                </li>
-              ))}
+
+                    {/* Like/Dislike + Comments */}
+                    <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <button
+                        onClick={() => handleLike(track.id)}
+                        style={{
+                          backgroundColor: songFeedback[track.id]?.like ? '#1DB954' : '#e0e0e0',
+                          padding: '5px 10px',
+                          border: 'none',
+                          borderRadius: '4px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        👍 Like
+                      </button>
+                      <span>{songFeedback[track.id]?.likes || 0}</span>
+                      <button
+                        onClick={() => handleDislike(track.id)}
+                        style={{
+                          backgroundColor: songFeedback[track.id]?.dislike ? '#e74c3c' : '#e0e0e0',
+                          padding: '5px 10px',
+                          border: 'none',
+                          borderRadius: '4px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        👎 Dislike
+                      </button>
+                      <span>{songFeedback[track.id]?.dislikes || 0}</span>
+                    </div>
+                    <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
+                      <input
+                        type="text"
+                        placeholder="Add a comment..."
+                        value={songFeedback[track.id]?.currentComment || ''}
+                        onChange={(e) => handleCommentInputChange(track.id, e.target.value)}
+                        style={{
+                          width: '100%',
+                          maxWidth: '300px',
+                          padding: '6px',
+                          borderRadius: '4px',
+                          border: '1px solid #ccc'
+                        }}
+                      />
+                      <button
+                        onClick={() => handlePostComment(track.id)}
+                        style={{
+                          padding: '6px 12px',
+                          border: 'none',
+                          borderRadius: '4px',
+                          backgroundColor: '#4a90e2',
+                          color: 'white',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        Post
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}
