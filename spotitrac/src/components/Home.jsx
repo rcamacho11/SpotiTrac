@@ -51,29 +51,35 @@ const Home = ({ setAuth }) => {
   ];
 
   useEffect(() => {
+    
     async function handleAuth() {
       const params = new URLSearchParams(window.location.search);
       const code = params.get("code");
-
+  
       if (code) {
-        const token = await getAccessToken(code);
-        localStorage.setItem("token", token);
-        setAuth(true);
-        const profileData = await fetchSpotifyProfile(token);
-        console.log('Fetched profile data:', profileData);
-        setProfile(profileData);
-        await handleFetchSpotifyPlaylists();
-      } else {
-        const token = localStorage.getItem("access_token");
-        if (token) {
+          const token = await getAccessToken(code);
+          localStorage.setItem("token", token);
           setAuth(true);
-          const profileData = await fetchSpotifyProfile();
+          
+          // ✅ Clear the code from the URL so it doesn't reuse it accidentally
+          window.history.replaceState({}, document.title, "/home");
+  
+          const profileData = await fetchSpotifyProfile(token);
           console.log('Fetched profile data:', profileData);
           setProfile(profileData);
           await handleFetchSpotifyPlaylists();
-        }
+      } else {
+          const token = localStorage.getItem("access_token");
+          if (token) {
+              setAuth(true);
+              const profileData = await fetchSpotifyProfile();
+              console.log('Fetched profile data:', profileData);
+              setProfile(profileData);
+              await handleFetchSpotifyPlaylists();
+          }
       }
-    }
+  }
+  
     handleAuth();
   }, [setAuth]);
 
