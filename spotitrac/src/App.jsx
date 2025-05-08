@@ -7,6 +7,7 @@ import StartPage from "./screens/StartPage/StartPage";
 import Login from "./screens/LoginPage/Login";
 import Signup from "./screens/SignupPage/SignupPage";
 import Home from "./screens/HomePage/HomePage";
+import Settings from "./screens/SettingsPage/SettingsPage";
 
 const router = createBrowserRouter([
   {
@@ -31,6 +32,11 @@ const router = createBrowserRouter([
   {
     path: "/home",
     element: <Home />,
+    
+  },
+  {
+    path: "/settings",
+    element: <Settings />,
     
   },
 //   {

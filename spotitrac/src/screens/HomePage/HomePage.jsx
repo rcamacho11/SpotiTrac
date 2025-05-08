@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { redirectToAuthCodeFlow } from '../../services/spotifyAuth';
 import "./HomePage.css";
 import Sidebar from "../../components/Sidebar/Sidebar.jsx";
+import Toolbar from "../../components/Toolbar/Toolbar.jsx";
 
 const Home = () => {
     const currentUser = {
@@ -18,12 +19,18 @@ const Home = () => {
 
     return (
         <div className = "home-page">
+            <div className = "toolbar"></div>
+            <Toolbar/>
+
             <div className = "sidebar"></div>
             <Sidebar 
                 user = {currentUser}
                 className="homepage-sidebar"
                 style={{top: '200px', left: '20px'}}
             />
+            
+
+
         </div>
     );
 };
