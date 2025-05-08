@@ -1,54 +1,24 @@
-import React from "react";
-import { RouterProvider, createBrowserRouter } from "react-router-dom";
-// import { LinkSpotify } from "./screens/LinkSpotify";
-// import { LogInPage } from "./screens/LogInPage";
-// import { SignUpPage } from "./screens/SignUpPage";
-import StartPage from "./screens/StartPage/StartPage";
-import Login from "./screens/LoginPage/Login";
-import Signup from "./screens/SignupPage/SignupPage";
-import Home from "./screens/HomePage/HomePage";
+import React, { useContext } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import Login from './screens/LoginPage/Login';
+import Signup from './screens/SignupPage/SignupPage';
+import Home from './screens/HomePage/HomePage';
+import { AuthContext } from './contexts/AuthContext';
 
-const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <StartPage />,
-  },
-  {
-    path: "/login",
-    element: <Login />,
-    
-  },
-  {
-    path: "/signup",
-    element: <Signup />,
-    
-  },
-  {
-    path: "/signup",
-    element: <Signup />,
-    
-  },
-  {
-    path: "/home",
-    element: <Home />,
-    
-  },
-//   {
-//     path: "/log-in-page",
-//     element: <LogInPage />,
-//   },
-//   {
-//     path: "/sign-up-page",
-//     element: <SignUpPage />,
-//   },
-//   {
-//     path: "/link-spotify",
-//     element: <LinkSpotify />,
-//   },
-]);
+function App() {
+  const { isAuthenticated } = useContext(AuthContext);
 
-const App = () => {
-  return <RouterProvider router={router} />;
-};
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route
+        path="/home"
+        element={isAuthenticated ? <Home /> : <Navigate to="/login" />}
+      />
+      <Route path="/" element={<Navigate to="/login" />} />
+    </Routes>
+  );
+}
 
 export default App;

@@ -1,20 +1,21 @@
-import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from 'react-router-dom';
-import { redirectToAuthCodeFlow } from '../../services/spotifyAuth';
+import React, { useState, useEffect, useRef, useContext } from "react";
+import { Link, useNavigate } from 'react-router-dom';
 import BackgroundVideo from "../../import/SpotiTrac.mp4";
+import { AuthContext } from '../../contexts/AuthContext';
 import "./SignupPage.css";
 
-const Signup = ({ setAuth }) => {
-    const [inputs, setInputs] = useState({
-        username:'',
-        email: '',
-        password: '',
-        confirmPassword:'',
-    });
-    const [error, setError] = useState('');
-    const videoRef = useRef(null);
-    const { username, email, password, confirmPassword} = inputs;
-    const navigate = useNavigate();
+const Signup = () => {
+  const [inputs, setInputs] = useState({
+    username: '',
+    email: '',
+    password: '',
+    confirmPassword: ''
+  });
+  const [error, setError] = useState('');
+  const videoRef = useRef(null);
+  const { username, email, password, confirmPassword } = inputs;
+  const navigate = useNavigate();
+  const { setAuth } = useContext(AuthContext);
 
   useEffect(() => {
     if (videoRef.current) {
@@ -31,97 +32,112 @@ const Signup = ({ setAuth }) => {
   const onSubmitForm = async (e) => {
     e.preventDefault();
     
-    if (password !== confirmPassword){
-        setError('Passwords do not match');
-        return;
+    if (password !== confirmPassword) {
+      setError('Passwords do not match');
+      return;
     }
-
+    
     try {
-      // DEMO MODE: Always succeed in demo mode
-      console.log('Demo login successful:', { email, password });
-      localStorage.setItem('token', 'fake-jwt-token');
+      const response = await fetch('http://localhost:5000/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, email, password })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Registration failed');
+      }
+
+      localStorage.setItem('token', data.token);
       setAuth(true);
+      navigate('/home');
     } catch (err) {
-      setError('Invalid credentials');
+      setError(err.message || 'Error creating account');
       console.error(err.message);
     }
   };
 
-  const handleLoginClick = () =>{
+  const handleLoginClick = () => {
     navigate("/login");
   };
 
   return (
     <div className="signup-page">
-      
-        <video 
-            ref={videoRef} 
-            autoPlay 
-            loop 
-            muted 
-            playsInline
-            className="video-background"
-        >
-            <source src={BackgroundVideo} type="video/mp4" />
-        </video>
-         
-        <div className = "ticket-container">
-            <div className = "ticket-group">
-                {error && <p className="ticket-error-message">{error}</p>}
-          
-                <form onSubmit={onSubmitForm} className="ticket-form">
-                    <input
-                        type="username"
-                        name="username"
-                        placeholder="Username"
-                        className="ticket-input"
-                        value={username}
-                        onChange={onChange}
-                        required
-                    />
-                    
-                    <input
-                        type="email"
-                        name="email"
-                        placeholder="Email"
-                        className="ticket-input"
-                        value={email}
-                        onChange={onChange}
-                        required
-                    />
+      <video
+        ref={videoRef}
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="video-background"
+      >
+        <source src={BackgroundVideo} type="video/mp4" />
+      </video>
 
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Password"
-                        className="ticket-input"
-                        value={password}
-                        onChange={onChange}
-                        required
-                    />
+      <div className="ticket-container">
+        <div className="ticket-group">
+          <h1 className="auth-title">Sign Up</h1>
+          {error && <p className="ticket-error-message">{error}</p>}
 
-                    <input
-                        type="password"
-                        name="confirmPassword"
-                        placeholder="Confirm Password"
-                        className="ticket-input"
-                        value={confirmPassword}
-                        onChange={onChange}
-                        required
-                    />
+          <form onSubmit={onSubmitForm} className="ticket-form">
+            <input
+              type="text"
+              name="username"
+              placeholder="Username"
+              className="ticket-input"
+              value={username}
+              onChange={onChange}
+              autoComplete="username"
+              required
+            />
+            <input
+              type="email"
+              name="email"
+              placeholder="Email"
+              className="ticket-input"
+              value={email}
+              onChange={onChange}
+              autoComplete="email"
+              required
+            />
+            <input
+              type="password"
+              name="password"
+              placeholder="Password"
+              className="ticket-input"
+              value={password}
+              onChange={onChange}
+              autoComplete="new-password"
+              required
+            />
+            <input
+              type="password"
+              name="confirmPassword"
+              placeholder="Confirm Password"
+              className="ticket-input"
+              value={confirmPassword}
+              onChange={onChange}
+              autoComplete="new-password"
+              required
+            />
+            <button
+              type="submit"
+              className="login-button"
+            >
+              Sign Up
+            </button>
+          </form>
 
-                    <button className="login-button" />
-                </form>
-                    <div className="ticket-text-wrapper"
-                    onClick={handleLoginClick}
-                    style={{ cursor: "pointer" }}
-                    >
-                        LOGIN
-                    </div>
-                </div>
-            </div>        
-        </div>  
-    
+          <div
+            className="ticket-text-wrapper"
+            onClick={handleLoginClick}
+          >
+            LOGIN
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 

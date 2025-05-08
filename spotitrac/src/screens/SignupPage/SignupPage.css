@@ -51,9 +51,9 @@
     width: 300px;
 }
 
-.signup-page .login-button{
+.signup-page .signup-button{
     all: unset;
-    background-image: url(../../import/LoginButton.svg);
+    background-image: url(../../import/SignUpButton.svg);
     background-size: 100% 100%;
     pointer-events: auto;
 
