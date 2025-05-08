@@ -6,6 +6,7 @@ import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import StartPage from "./screens/StartPage/StartPage";
 import Login from "./screens/LoginPage/Login";
 import Signup from "./screens/SignupPage/SignupPage";
+import Home from "./screens/HomePage/HomePage";
 
 const router = createBrowserRouter([
   {
@@ -21,7 +22,17 @@ const router = createBrowserRouter([
     path: "/signup",
     element: <Signup />,
     
-  }
+  },
+  {
+    path: "/signup",
+    element: <Signup />,
+    
+  },
+  {
+    path: "/home",
+    element: <Home />,
+    
+  },
 //   {
 //     path: "/log-in-page",
 //     element: <LogInPage />,
