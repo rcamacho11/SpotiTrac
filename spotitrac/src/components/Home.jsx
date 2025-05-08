@@ -23,33 +23,6 @@ const Home = ({ setAuth }) => {
     { username: 'juwelia', listens: 2, image: 'https://via.placeholder.com/50' },
   ];
 
-  const activityStats = [
-    {
-      title: 'Most Song Likes',
-      user: 'user123',
-      count: '5 Songs Liked',
-      image: 'https://via.placeholder.com/40'
-    },
-    {
-      title: 'Most Song Comments',
-      user: 'trainspotter',
-      count: '2 Songs Commented',
-      image: 'https://via.placeholder.com/40'
-    },
-    {
-      title: 'Most Playlist Comments',
-      user: 'bananaluvr',
-      count: '2 Playlists Commented',
-      image: 'https://via.placeholder.com/40'
-    },
-    {
-      title: 'Most Playlist Likes',
-      user: 'firre01',
-      count: '3 Playlists Liked',
-      image: 'https://via.placeholder.com/40'
-    }
-  ];
-
   useEffect(() => {
     async function handleAuth() {
       const params = new URLSearchParams(window.location.search);
@@ -59,6 +32,8 @@ const Home = ({ setAuth }) => {
         const token = await getAccessToken(code);
         localStorage.setItem("token", token);
         setAuth(true);
+        window.history.replaceState({}, document.title, "/home");
+
         const profileData = await fetchSpotifyProfile(token);
         console.log('Fetched profile data:', profileData);
         setProfile(profileData);
@@ -78,12 +53,6 @@ const Home = ({ setAuth }) => {
   }, [setAuth]);
 
   const handleFetchSpotifyPlaylists = async () => {
-    const token = localStorage.getItem('access_token');
-    if (!token) {
-      console.error('No access token found.');
-      return;
-    }
-
     const data = await fetchUserPlaylists();
     if (data?.items?.length > 0) {
       const spotifyFormatted = data.items.map((item) => ({
@@ -107,13 +76,8 @@ const Home = ({ setAuth }) => {
     if (data?.items) {
       const formattedTracks = data.items.map((trackItem, idx) => {
         const id = `${playlist.id}-${idx}`;
-        return {
-          id,
-          name: trackItem.track.name,
-          artist: trackItem.track.artists.map((a) => a.name).join(', '),
-          link: trackItem.track.external_urls.spotify,
-          image: trackItem.track.album.images?.[0]?.url || null
-        };
+        const link = trackItem.track.external_urls?.spotify || '';
+        return { id, link };
       });
       setTracks(formattedTracks);
 
@@ -127,7 +91,7 @@ const Home = ({ setAuth }) => {
           comments: [],
           currentComment: '',
           replyInputs: {},
-          viewed: false
+          showReplyBoxes: {}
         };
       });
       setSongFeedback(feedbackInit);
@@ -190,41 +154,6 @@ const Home = ({ setAuth }) => {
         comments: [...prev[trackId].comments, newComment],
         currentComment: ''
       }
-    }));
-  };
-
-  const handleReplyInputChange = (trackId, commentIdx, value) => {
-    setSongFeedback(prev => ({
-      ...prev,
-      [trackId]: {
-        ...prev[trackId],
-        replyInputs: { ...prev[trackId].replyInputs, [commentIdx]: value }
-      }
-    }));
-  };
-
-  const handlePostReply = (trackId, commentIdx) => {
-    const replyText = (songFeedback[trackId].replyInputs?.[commentIdx] || '').trim();
-    if (!replyText) return;
-    const updatedComments = [...songFeedback[trackId].comments];
-    updatedComments[commentIdx] = {
-      ...updatedComments[commentIdx],
-      replies: [...updatedComments[commentIdx].replies, replyText]
-    };
-    setSongFeedback(prev => ({
-      ...prev,
-      [trackId]: {
-        ...prev[trackId],
-        comments: updatedComments,
-        replyInputs: { ...prev[trackId].replyInputs, [commentIdx]: '' }
-      }
-    }));
-  };
-
-  const handleSongClick = (trackId) => {
-    setSongFeedback(prev => ({
-      ...prev,
-      [trackId]: { ...prev[trackId], viewed: true }
     }));
   };
 
@@ -311,36 +240,6 @@ const Home = ({ setAuth }) => {
               </div>
             </div>
           </div>
-
-          <div className="activity-grid" style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-            gap: '15px'
-          }}>
-            {activityStats.map((stat, idx) => (
-              <div key={idx} style={{
-                background: '#f0f0f0',
-                borderRadius: '10px',
-                padding: '10px',
-                textAlign: 'center'
-              }}>
-                <h4 style={{ fontSize: '14px', marginBottom: '5px' }}>{stat.title}</h4>
-                <img
-                  src={stat.image}
-                  alt={stat.user}
-                  style={{
-                    width: '40px',
-                    height: '40px',
-                    borderRadius: '50%',
-                    objectFit: 'cover',
-                    marginBottom: '5px'
-                  }}
-                />
-                <div style={{ fontSize: '12px' }}>{stat.user}</div>
-                <div style={{ fontSize: '12px', fontWeight: 'bold' }}>{stat.count}</div>
-              </div>
-            ))}
-          </div>
         </div>
 
         {/* Playlist Cards */}
@@ -364,38 +263,28 @@ const Home = ({ setAuth }) => {
           </div>
         ))}
 
-        {/* Tracks + Comments */}
+        {/* Tracks with Embedded Players */}
         {selectedIndex !== null && tracks.length > 0 && (
           <div className="tracks-list">
             <h3>Songs in "{playlists[selectedIndex].title}"</h3>
             <ul>
               {tracks.map((track) => (
                 <li key={track.id} style={{ marginBottom: '25px' }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '10px',
-                      cursor: 'pointer'
-                    }}
-                    onClick={() => handleSongClick(track.id)}
-                  >
-                    {track.image && (
-                      <img
-                        src={track.image}
-                        alt="Song Cover"
-                        style={{ width: '50px', height: '50px', borderRadius: '6px', objectFit: 'cover' }}
-                      />
-                    )}
-                    <a
-                      href={track.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() => handleSongClick(track.id)}
-                    >
-                      {track.name} - {track.artist}
-                    </a>
-                  </div>
+                  {/* Embed Spotify player */}
+                  {track.link && (
+                    <iframe
+                      src={`https://open.spotify.com/embed/track/${track.link.split('/track/')[1]?.split('?')[0]}`}
+                      width="100%"
+                      height="80"
+                      frameBorder="0"
+                      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                      loading="lazy"
+                      title={`Spotify player for ${track.id}`}
+                      style={{ borderRadius: '12px', marginTop: '8px' }}
+                    ></iframe>
+                  )}
+
+                  {/* Like/Dislike */}
                   <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <button
                       onClick={() => handleLike(track.id)}
@@ -424,12 +313,19 @@ const Home = ({ setAuth }) => {
                     </button>
                     <span>{songFeedback[track.id]?.dislikes || 0}</span>
                   </div>
+
+                  {/* Comment box */}
                   <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
                     <input
                       type="text"
                       placeholder="Add a comment..."
                       value={songFeedback[track.id]?.currentComment || ''}
                       onChange={(e) => handleCommentInputChange(track.id, e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          handlePostComment(track.id);
+                        }
+                      }}
                       style={{
                         width: '100%',
                         maxWidth: '300px',
@@ -452,6 +348,125 @@ const Home = ({ setAuth }) => {
                       Post
                     </button>
                   </div>
+
+                  {/* ✅ Comments list with Reply */}
+                  {songFeedback[track.id]?.comments.length > 0 && (
+                    <div style={{ marginTop: '10px' }}>
+                      <strong>Comments:</strong>
+                      <ul style={{ paddingLeft: '20px' }}>
+                        {songFeedback[track.id].comments.map((comment, idx) => (
+                          <li key={idx} style={{ marginTop: '5px' }}>
+                            {comment.text}
+                            <div style={{ marginTop: '5px' }}>
+                              <button
+                                onClick={() => {
+                                  setSongFeedback(prev => ({
+                                    ...prev,
+                                    [track.id]: {
+                                      ...prev[track.id],
+                                      showReplyBoxes: {
+                                        ...prev[track.id].showReplyBoxes,
+                                        [idx]: !prev[track.id].showReplyBoxes?.[idx]
+                                      }
+                                    }
+                                  }));
+                                }}
+                                style={{
+                                  marginTop: '5px',
+                                  fontSize: '12px',
+                                  color: '#4a90e2',
+                                  background: 'none',
+                                  border: 'none',
+                                  cursor: 'pointer'
+                                }}
+                              >
+                                Reply
+                              </button>
+
+                              {songFeedback[track.id]?.showReplyBoxes?.[idx] && (
+                                <div style={{ marginTop: '5px' }}>
+                                  <input
+                                    type="text"
+                                    placeholder="Write a reply..."
+                                    value={songFeedback[track.id]?.replyInputs?.[idx] || ''}
+                                    onChange={(e) => {
+                                      setSongFeedback(prev => ({
+                                        ...prev,
+                                        [track.id]: {
+                                          ...prev[track.id],
+                                          replyInputs: {
+                                            ...prev[track.id].replyInputs,
+                                            [idx]: e.target.value
+                                          }
+                                        }
+                                      }));
+                                    }}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') {
+                                        const replyText = songFeedback[track.id]?.replyInputs?.[idx]?.trim();
+                                        if (!replyText) return;
+                                        setSongFeedback(prev => {
+                                          const updatedComments = [...prev[track.id].comments];
+                                          updatedComments[idx].replies.push(replyText);
+                                          return {
+                                            ...prev,
+                                            [track.id]: {
+                                              ...prev[track.id],
+                                              comments: updatedComments,
+                                              replyInputs: {
+                                                ...prev[track.id].replyInputs,
+                                                [idx]: ''
+                                              }
+                                            }
+                                          };
+                                        });
+                                      }
+                                    }}
+                                    style={{
+                                      width: '100%',
+                                      maxWidth: '250px',
+                                      padding: '4px',
+                                      borderRadius: '4px',
+                                      border: '1px solid #ccc',
+                                      marginTop: '5px'
+                                    }}
+                                  />
+                                </div>
+                              )}
+                            </div>
+
+                            {/* ✅ Replies */}
+                            {comment.replies.length > 0 && (
+                              <ul style={{ paddingLeft: '20px', marginTop: '5px' }}>
+                                {comment.replies.map((reply, ridx) => (
+                                  <li key={ridx} style={{ display: 'flex', alignItems: 'center', marginTop: '5px' }}>
+                                    {profile && (
+                                      <img
+                                        src={
+                                          profile.images && profile.images.length > 0
+                                            ? profile.images[0].url
+                                            : 'https://via.placeholder.com/30?text=Profile'
+                                        }
+                                        alt="Your profile"
+                                        style={{
+                                          width: '30px',
+                                          height: '30px',
+                                          borderRadius: '50%',
+                                          objectFit: 'cover',
+                                          marginRight: '8px'
+                                        }}
+                                      />
+                                    )}
+                                    <span>{reply}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

@@ -1,5 +1,27 @@
 {
   "dependencies": {
-    "react-icons": "^5.5.0"
-  }
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-icons": "^5.5.0",
+    "react-scripts": "^5.0.1",
+    "run": "^1.5.0"
+  },
+  "name": "spotitrac",
+  "version": "1.0.0",
+  "description": "A website where you can see if your friends actually listened to the playlists and songs you recommended — finally find out who's vibing with your music 🎶",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rcamacho11/SpotiTrac.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/rcamacho11/SpotiTrac/issues"
+  },
+  "homepage": "https://github.com/rcamacho11/SpotiTrac#readme"
 }

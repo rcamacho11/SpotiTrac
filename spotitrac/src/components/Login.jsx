@@ -1,7 +1,6 @@
 // components/Login.jsx
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { redirectToAuthCodeFlow } from '../services/spotifyAuth'; // ⭐ Add this line
 import './Auth.css';
 
 const Login = ({ setAuth }) => {
@@ -81,26 +80,6 @@ const Login = ({ setAuth }) => {
       <p className="auth-redirect">
         Don't have an account? <Link to="/signup">Sign Up</Link>
       </p>
-
-      {/* === Spotify Login Option === */}
-      <div className="spotify-login-section">
-        <p style={{ margin: '20px 0' }}>OR</p>
-        <button
-          className="spotify-login-button"
-          onClick={redirectToAuthCodeFlow}
-          style={{
-            backgroundColor: '#1DB954',
-            color: 'white',
-            border: 'none',
-            padding: '12px 24px',
-            fontSize: '16px',
-            borderRadius: '30px',
-            cursor: 'pointer'
-          }}
-        >
-          Login with Spotify
-        </button>
-      </div>
     </div>
   );
 };
