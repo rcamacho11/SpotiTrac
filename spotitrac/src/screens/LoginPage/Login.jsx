@@ -92,7 +92,7 @@ const Login = () => {
                             autoComplete="current-password"
                             required
                         />
-                        <button className="login-button">Login</button>
+                        <button className="login-button"></button>
                     </form>
                     <div className="ticket-text-wrapper"
                         onClick={handleSignupClick}

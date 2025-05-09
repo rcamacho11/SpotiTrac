@@ -120,13 +120,14 @@ const Signup = () => {
                             autoComplete="new-password"
                             required
                         />
-                        <button className="login-button">Sign Up</button>
+                    <button type="submit" className="singUp-button">
+                    </button>
                     </form>
                     <div className="ticket-text-wrapper"
                         onClick={handleLoginClick}
                         style={{ cursor: "pointer" }}
                     >
-                        signUP
+                        LOGIN
                     </div>
                 </div>
             </div>        
