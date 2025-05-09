@@ -110,7 +110,6 @@ const Signup = ({ setAuth }) => {
                         required
                     />
 
-                    {/* Fixed the button */}
                     <button type="submit" className="singUp-button">
                     </button>
                 </form>
