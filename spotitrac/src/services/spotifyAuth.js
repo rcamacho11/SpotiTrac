@@ -1,7 +1,7 @@
 // services/spotifyAuth.js
 
 const clientId = "8211a06954d64955bf6713697deef133"; //  Replace with your actual client ID
-const redirectUri = "https://spoti-trac.vercel.app/home";  // ✅ Must match your Spotify dashboard
+const redirectUri = "http://10.56.81.165:3000/HomePage";  // ✅ Must match your Spotify dashboard
 
 // Redirect to Spotify to start OAuth
 export async function redirectToAuthCodeFlow() {
