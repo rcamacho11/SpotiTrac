@@ -68,18 +68,18 @@ const Signup = ({ setAuth }) => {
         <div className = "ticket-container">
             <div className = "ticket-group">
                 {error && <p className="ticket-error-message">{error}</p>}
-          
-                <form onSubmit={onSubmitForm} className="ticket-form">
-                    <input
-                        type="username"
-                        name="username"
-                        placeholder="Username"
-                        className="ticket-input"
-                        value={username}
-                        onChange={onChange}
-                        required
-                    />
-                    
+
+              <form onSubmit={onSubmitForm} className="ticket-form">
+                  <input
+                      type="username"
+                      name="username"
+                      placeholder="Username"
+                      className="ticket-input"
+                      value={username}
+                      onChange={onChange}
+                      required
+                  />
+                  
                     <input
                         type="email"
                         name="email"
@@ -110,13 +110,15 @@ const Signup = ({ setAuth }) => {
                         required
                     />
 
-                    <button className="login-button" />
+                    {/* Fixed the button */}
+                    <button type="submit" className="singUp-button">
+                    </button>
                 </form>
                     <div className="ticket-text-wrapper"
                     onClick={handleLoginClick}
                     style={{ cursor: "pointer" }}
                     >
-                        LOGIN
+                        signUP
                     </div>
                 </div>
             </div>        
