@@ -1,0 +1,83 @@
+.toolbar-component {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;   
+    height: 100px; 
+    margin: 0;
+    padding: 0;
+    z-index: 1000;
+}
+
+.toolbar-component .toolbar-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.toolbar-component .toolbar-header{
+    width: 100vw;   
+    height: 100px;
+    background-color: black; 
+    position: relative;
+}
+
+.toolbar-component .toolbar-line{
+    width: 100vw;   
+    height: 1px;
+    background-color: white; 
+    position: absolute;
+    top: 20px;
+}
+
+.toolbar-component .toolbar-logo {
+    background-image: url(../../import/ToolbarLogo.svg);
+    background-size: contain; 
+    background-repeat: no-repeat;
+    background-position: top center;
+    position: relative;
+    width: 300px;
+    height: 100px;
+    position: absolute;
+    top: 35%;
+    left: 2%;
+}
+
+.toolbar-component .toolbar-settings{
+    background-image: url(../../import/ToolbarSettings.svg);
+    background-size: contain; 
+    background-repeat: no-repeat;
+    background-position: top center;
+    position: relative;
+    width: 50px;
+    height: 50px;
+    position: absolute;
+    top: 35%;
+    right: 10%;
+}
+
+.toolbar-component .toolbar-profile{
+    background-image: url(../../import/ToolbarProfile.svg);
+    background-size: contain; 
+    background-repeat: no-repeat;
+    background-position: top center;
+    position: relative;
+    width: 50px;
+    height: 50px;
+    position: absolute;
+    top: 35%;
+    right: 6%;
+}
+
+.toolbar-component .toolbar-arrow{
+    background-image: url(../../import/ToolbarArrow.svg);
+    background-size: contain; 
+    background-repeat: no-repeat;
+    background-position: top center;
+    position: relative;
+    width: 50px;
+    height: 50px;
+    position: absolute;
+    top: 35%;
+    right: 2%;
+}

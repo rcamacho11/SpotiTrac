@@ -126,7 +126,7 @@ const Signup = () => {
                         onClick={handleLoginClick}
                         style={{ cursor: "pointer" }}
                     >
-                        LOGIN
+                        signUP
                     </div>
                 </div>
             </div>        

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useContext } from "react";
 import { useNavigate } from 'react-router-dom';
-import { redirectToAuthCodeFlow } from '../../services/spotifyAuth';
 import BackgroundVideo from "../../import/SpotiTrac.mp4";
 import { AuthContext } from '../../contexts/AuthContext';
 import "./Login.css";

@@ -3,6 +3,7 @@ import { RouterProvider, createBrowserRouter, Navigate } from "react-router-dom"
 import StartPage from "./screens/StartPage/StartPage";
 import Login from "./screens/LoginPage/Login";
 import Signup from "./screens/SignupPage/SignupPage";
+import ConnectSpotify from "./screens/ConnectSpotify/ConnectSpotify";
 import Home from "./screens/HomePage/HomePage";
 import { AuthContext } from './contexts/AuthContext';
 

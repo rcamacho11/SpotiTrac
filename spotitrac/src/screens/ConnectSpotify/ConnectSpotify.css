@@ -1,0 +1,49 @@
+.connect-spotify-page {
+    background-image: url(../../import/ConnectSpotifyBackground.jpg);
+    background-size: cover; 
+    background-repeat: no-repeat;
+    background-position: center;
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+
+}
+
+.connect-spotify-page .connect-spotify-instructions{
+    background-image: url(../../import/ConnectSpotify.svg);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+
+    height: auto;
+    min-height: 200px;
+    width: 100%;
+    
+    position: absolute;
+    top: 15%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+}
+
+.connect-spotify-page .connect-spotify-button{
+    background-image: url(../../import/ContinueButton.svg);
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+
+    height: auto;
+    min-height: 100px;
+    width: 100%;
+    
+    position: absolute;
+    top: 85%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    
+}
+
+.connect-spotify-page .connect-spotify-button:hover{
+    background-image: url(../../import/ContinueButtonHover.svg);
+}
