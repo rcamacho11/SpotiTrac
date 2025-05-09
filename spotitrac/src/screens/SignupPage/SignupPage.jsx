@@ -51,7 +51,7 @@ const Signup = () => {
 
             localStorage.setItem('token', data.token);
             setAuth(true);
-            navigate('/home');
+            navigate('/connect-spotify');
         } catch (err) {
             setError(err.message || 'Error creating account');
             console.error(err.message);

@@ -43,7 +43,7 @@ const Login = () => {
 
             localStorage.setItem('token', data.token);
             setAuth(true);
-            navigate('/home');
+            navigate('/connect-spotify');
         } catch (err) {
             setError(err.message || 'Invalid credentials');
             console.error(err.message);

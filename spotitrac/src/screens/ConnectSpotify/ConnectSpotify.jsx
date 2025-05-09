@@ -4,12 +4,19 @@ import { redirectToAuthCodeFlow } from '../../services/spotifyAuth';
 import "./ConnectSpotify.css";
 
 const ConnectSpotify = () => {
+    const navigate = useNavigate();
+
+    const handleHomeClick = () =>{
+        navigate("/home");
+    };
+    
     
     return (
         <div className = "connect-spotify-page">
            <div className = "connect-spotify-instructions"></div>
            <div className = "connect-spotify-button"
-           ></div>
+                onClick={handleHomeClick} 
+                style={{ cursor: "pointer" }}></div>
         </div>
     );
 };
