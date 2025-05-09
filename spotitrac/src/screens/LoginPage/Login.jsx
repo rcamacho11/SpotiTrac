@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from 'react-router-dom';
-import { redirectToAuthCodeFlow } from '../../services/spotifyAuth';
 import BackgroundVideo from "../../import/SpotiTrac.mp4";
 import "./Login.css";
 
@@ -33,6 +32,7 @@ const Login = ({ setAuth }) => {
       console.log('Demo login successful:', { email, password });
       localStorage.setItem('token', 'fake-jwt-token');
       setAuth(true);
+      navigate('/connect-spotify');
     } catch (err) {
       setError('Invalid credentials');
       console.error(err.message);
@@ -81,7 +81,7 @@ const Login = ({ setAuth }) => {
                         onChange={onChange}
                         required
                     />
-                    <button className="login-button" />
+                    <button type="submit" className="login-button" />
                 </form>
                     <div className="ticket-text-wrapper"
                     onClick={handleSignupClick}

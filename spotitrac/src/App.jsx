@@ -6,6 +6,7 @@ import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import StartPage from "./screens/StartPage/StartPage";
 import Login from "./screens/LoginPage/Login";
 import Signup from "./screens/SignupPage/SignupPage";
+import ConnectSpotify from "./screens/ConnectSpotify/ConnectSpotify";
 import Home from "./screens/HomePage/HomePage";
 import Settings from "./screens/SettingsPage/SettingsPage";
 
@@ -37,6 +38,11 @@ const router = createBrowserRouter([
   {
     path: "/settings",
     element: <Settings />,
+    
+  },
+  {
+    path: "/connect-spotify",
+    element: <ConnectSpotify />,
     
   },
 //   {

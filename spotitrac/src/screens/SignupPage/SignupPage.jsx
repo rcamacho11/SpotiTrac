@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from 'react-router-dom';
-import { redirectToAuthCodeFlow } from '../../services/spotifyAuth';
 import BackgroundVideo from "../../import/SpotiTrac.mp4";
 import "./SignupPage.css";
 
@@ -37,10 +36,29 @@ const Signup = ({ setAuth }) => {
     }
 
     try {
+      // When your backend is ready, uncomment this code
+            /*
+            const response = await fetch('http://localhost:5000/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, password })
+            });
+            
+            const parseRes = await response.json();
+            if (parseRes.token) {
+                localStorage.setItem('token', parseRes.token);
+                setAuth(true);
+            } else {
+                setError(parseRes.message || 'Registration failed');
+                return;
+            }
+            */
+      
       // DEMO MODE: Always succeed in demo mode
       console.log('Demo login successful:', { email, password });
       localStorage.setItem('token', 'fake-jwt-token');
       setAuth(true);
+      
     } catch (err) {
       setError('Invalid credentials');
       console.error(err.message);
