@@ -51,7 +51,7 @@
     width: 300px;
 }
 
-.signup-page .singUp-button{
+.signup-page .singUp-button {
     all: unset;
     background-image: url(../../import/SignUpButton.svg);
     background-size: 100% 100%;
@@ -65,8 +65,8 @@
     width: 300px; 
 }
 
-.signup-page .login-button:hover{
-    background-image: url(../../import/LoginButtonHover.svg);
+.signup-page .singUp-button:hover {
+    background-image: url(../../import/SignUpButtonHover.svg);
 }
 
 .signup-page .ticket-text-wrapper {
