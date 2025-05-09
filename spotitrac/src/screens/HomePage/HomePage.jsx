@@ -12,6 +12,7 @@ import Sidebar from "../../components/Sidebar/Sidebar.jsx";
 import Toolbar from "../../components/Toolbar/Toolbar.jsx";
 import TopFriends from "../../components/TopFriends/TopFriends.jsx";
 import MostData from "../../components/MostData/MostData.jsx";
+import TopPlaylists from "../../components/TopPlaylists/TopPlaylists.jsx";
 
 
 const Home = () => {
@@ -51,6 +52,13 @@ const Home = () => {
     },
   }
 
+  const playlistsData = [
+    { name: "Winter Playlist", listens: "57", likes: "3", comments: "3"},
+    { name: "Spring Playlist", listens: "20", likes: "2", comments: "1"},
+    { name: "Summer Playlist", listens: "12", likes: "1", comments: "0"},
+    { name: "Fall Playlist", listens: "7", likes: "1", comments: "0"},
+    { name: "Study Playlist",  listens: "2", likes: "1", comments: "0"},
+  ];
 
   useEffect(() => {
     async function handleAuth() {
@@ -137,7 +145,15 @@ const Home = () => {
       mostPlaylistComments={mostData.mostPlaylistComments}
       className="homepage-most-data"
       style={{top: '-530px', left: '530px'}}/>
+
+      <TopPlaylists 
+        playlists={playlistsData}
+        className="homepage-top-playlists"
+        style={{ top: '-100px', left: '-270px' }}/>
+
     </div>
+
+    
 
   );
 };

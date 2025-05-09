@@ -39,9 +39,9 @@ const MostData = ({ mostSongLikes, mostSongComments, mostPlaylistLikes, mostPlay
                                 }}></div>
                                 <h2 className = "username">{mostSongComments.name}</h2>
 
-                                <div className = "circle"
+                                <div className = "circle-most-data"
                                     style={{ 
-                                        backgroundColor: "#073686" // Purple for song comments
+                                        backgroundColor: "#073686"
                                       }}></div>
                                 <h2 className = "comment-data">{mostSongComments.count}</h2>
                                 <h2 className = "comment-description">Songs <br/>Commented <br/>On</h2>
@@ -62,9 +62,9 @@ const MostData = ({ mostSongLikes, mostSongComments, mostPlaylistLikes, mostPlay
                                 }}></div>
                                 <h2 className = "username">{mostPlaylistComments.name}</h2>
 
-                                <div className = "circle"
+                                <div className = "circle-most-data"
                                     style={{ 
-                                        backgroundColor: "#FB6119" // Purple for song comments
+                                        backgroundColor: "#FB6119" 
                                     }}></div>
                                 <h2 className = "comment-data">{mostPlaylistComments.count}</h2>
                                 <h2 className = "comment-description">Playlists <br/>Commented <br/>On</h2>

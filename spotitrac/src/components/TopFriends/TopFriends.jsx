@@ -22,7 +22,6 @@ const TopFriends = ({ friends = [], style, className = ""}) => {
                         ></div>
                         <div className="friend-name">{friend.name}</div>
                         <div className="friend-listens">{friend.listens} listens</div>
-                        <div className = "top-friends-divider"></div>
                     </div>
                     ))}
                 </div>
