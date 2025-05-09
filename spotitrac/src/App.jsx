@@ -26,6 +26,10 @@ const router = createBrowserRouter([
     element: <Signup />,
   },
   {
+    path: "/connect-spotify",
+    element: <ConnectSpotify />,
+  },
+  {
     path: "/home",
     element: <ProtectedRoute />,
   },
