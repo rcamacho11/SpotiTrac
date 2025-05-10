@@ -1,8 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from 'react-router-dom';
 
 import "./TopFriends.css";
 
 const TopFriends = ({ friends = [], style, className = ""}) => {
+
+    const navigate = useNavigate();
+    
+    const handlePlaylistsClick = () => {
+        navigate("/friends");
+    };
 
     return (
         <div className = {`top-friends-component ${className}`} style={style}>
@@ -26,7 +33,9 @@ const TopFriends = ({ friends = [], style, className = ""}) => {
                     ))}
                 </div>
                     
-                    <div className = "top-friends-arrow"></div>
+                    <div className = "top-friends-arrow"
+                    onClick = {handlePlaylistsClick}
+                    style={{ cursor: "pointer" }}></div>
                 </div>
             </div>
         </div>

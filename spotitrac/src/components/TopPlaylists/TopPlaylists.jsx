@@ -1,8 +1,15 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from 'react-router-dom';
 
 import "./TopPlaylists.css";
 
 const TopPlaylists = ({ playlists = [], style, className = ""}) => {
+
+    const navigate = useNavigate();
+
+    const handlePlaylistsClick = () => {
+        navigate("/playlists");
+    };
 
     return (
         <div className = {`top-playlists-component ${className}`} style={style}>
@@ -24,7 +31,7 @@ const TopPlaylists = ({ playlists = [], style, className = ""}) => {
                     {playlists.map((playlists, index) => (
                     <>
                     <div key={index} className="playlists-item">
-                        <div className="playlists-name">{playlists.name}</div>
+                        <div className="top-playlists-name">{playlists.name}</div>
                         <div className="playlists-listens">{playlists.listens} Listens</div>
                         <div className="playlists-likes">{playlists.likes} Likes</div>
                         <div className="playlists-comments">{playlists.comments} Comments</div>
@@ -35,7 +42,10 @@ const TopPlaylists = ({ playlists = [], style, className = ""}) => {
                     ))}
                 </div>
                     
-                    <div className = "top-playlists-arrow"></div>
+                    <div className = "top-playlists-arrow"
+                    onClick = {handlePlaylistsClick}
+                    style={{ cursor: "pointer" }}>
+                    </div>
                 </div>
             </div>
         </div>

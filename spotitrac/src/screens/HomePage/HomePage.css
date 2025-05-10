@@ -1,3 +1,42 @@
-.homepage{
+.home-page {
+    display: flex;
+    min-height: 100vh;
     position: relative;
+    overflow-x: hidden; 
+    width: 100vw; 
+    flex-direction: column;
+}
+
+.homepage-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 100;
+    width: 400px; 
+}
+
+.content-container {
+    margin-left: 400px;
+    margin-top: 125px;
+    padding: 20px;
+    width: calc(100% - 400px);
+    box-sizing: border-box;
+    max-width: 100%;
+}
+
+.homepage-top-friends{
+    position: relative;
+    margin-bottom: 20px;
+    width: 100%;
+}
+.homepage-most-data{
+    position: relative;
+    margin-bottom: 20px;
+    width: 100%;
+}
+.homepage-top-playlists {
+    position: relative;
+    margin-bottom: 20px;
+    width: 100%;
 }

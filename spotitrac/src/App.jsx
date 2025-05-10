@@ -5,6 +5,9 @@ import Login from "./screens/LoginPage/Login";
 import Signup from "./screens/SignupPage/SignupPage";
 import ConnectSpotify from "./screens/ConnectSpotify/ConnectSpotify";
 import Home from "./screens/HomePage/HomePage";
+import Playlists from "./screens/PlaylistsPage/PlaylistsPage";
+import Songs from "./screens/SongsPage/SongsPage";
+import Friends from "./screens/FriendsPage/FriendsPage";
 import { AuthContext } from './contexts/AuthContext';
 
 const ProtectedRoute = () => {
@@ -32,6 +35,18 @@ const router = createBrowserRouter([
   {
     path: "/home",
     element: <ProtectedRoute />,
+  },
+  {
+    path: "/playlists",
+    element: <Playlists />,
+  },
+  {
+    path: "/playlists-songs",
+    element: <Songs />,
+  },
+  {
+    path: "/friends",
+    element: <Friends />,
   },
 ]);
 

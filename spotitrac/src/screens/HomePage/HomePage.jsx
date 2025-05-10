@@ -129,28 +129,28 @@ const Home = () => {
           numListens: "28"
         }}
         className="homepage-sidebar"
-        style={{ top: '150px', left: '20px' }}
-      />
+        style={{ top: '150px', left: '20px' }}/>
 
-      <TopFriends
-        friends={friendsData}
-        className="homepage-top-friends"
-        style={{ top: '-550px', left: '200px' }}
-      />
+      <div className = "content-container">
+        <TopFriends
+          friends={friendsData}
+          className="homepage-top-friends"
+          style={{ top: '0px', left: '0px' }}/>
 
-      <MostData 
-      mostSongLikes={mostData.mostSongLikes}
-      mostSongComments={mostData.mostSongComments}
-      mostPlaylistLikes={mostData.mostPlaylistLikes}
-      mostPlaylistComments={mostData.mostPlaylistComments}
-      className="homepage-most-data"
-      style={{top: '-530px', left: '530px'}}/>
+        <MostData 
+          mostSongLikes={mostData.mostSongLikes}
+          mostSongComments={mostData.mostSongComments}
+          mostPlaylistLikes={mostData.mostPlaylistLikes}
+          mostPlaylistComments={mostData.mostPlaylistComments}
+          className="homepage-most-data"
+          style={{top: '0px', left: '0px'}}/>
 
-      <TopPlaylists 
-        playlists={playlistsData}
-        className="homepage-top-playlists"
-        style={{ top: '-100px', left: '-270px' }}/>
-
+        <TopPlaylists 
+          playlists={playlistsData}
+          className="homepage-top-playlists"
+          style={{ top: '-0px', left: '-0px' }}/>
+      </div>
+      
     </div>
 
     
