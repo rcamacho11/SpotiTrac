@@ -127,7 +127,20 @@ export async function fetchUserPlaylists() {
         console.error('Network error fetching playlists:', err);
         return null;
     }
+
+
 }
+
+export const fetchFollowingArtists = async () => {
+    const token = localStorage.getItem('access_token');
+    if (!token) throw new Error('No access token');
+    const response = await fetch('https://api.spotify.com/v1/me/following?type=artist', {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+    return response.json();
+  };
+  
 
 export async function fetchPlaylistTracks(playlistId) {
     const accessToken = localStorage.getItem('access_token');

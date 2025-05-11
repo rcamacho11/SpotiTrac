@@ -1,0 +1,126 @@
+/* src/styles/PlaylistsPage.css */
+.playlists-page {
+  display: flex;
+  flex-direction: row;
+  min-height: 100vh;
+  background-color: #121212; /* Spotify dark background */
+}
+
+.playlists-container {
+  flex: 1;
+  padding: 80px 20px 20px; /* Account for navbar height */
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.playlists-header {
+  background-color: #181818; /* Spotify card background */
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.playlists-title {
+  font-family: "Inter", Helvetica;
+  font-size: 32px;
+  font-weight: 900;
+  color: #FFF; /* Spotify white text */
+  margin: 0 0 15px;
+}
+
+.playlists-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.playlist-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  background-color: #282828; /* Spotify hover background */
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.playlist-item:hover {
+  background-color: #333; /* Spotify hover effect */
+}
+
+.playlist-image {
+  width: 50px;
+  height: 50px;
+  border-radius: 4px;
+  object-fit: cover;
+  margin-right: 10px;
+}
+
+.playlist-info {
+  flex: 1;
+}
+
+.playlist-name {
+  font-family: "Inter", Helvetica;
+  font-size: 16px;
+  font-weight: 600;
+  color: #FFF;
+}
+
+.playlist-stats {
+  font-family: "Inter", Helvetica;
+  font-size: 14px;
+  color: #B3B3B3; /* Spotify gray text */
+}
+
+.error-section {
+  background-color: #181818;
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.error-message {
+  color: #FF4C4C; /* Red for errors */
+  font-family: "Inter", Helvetica;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.spotify-button {
+  background-color: #1DB954; /* Spotify green */
+  color: #FFF;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  font-family: "Inter", Helvetica;
+  font-size: 16px;
+}
+
+.spotify-button:hover {
+  background-color: #17a34a;
+}
+
+@media (max-width: 768px) {
+  .playlists-page {
+    flex-direction: column;
+  }
+
+  .playlists-container {
+    padding: 70px 10px 10px;
+  }
+
+  .playlists-title {
+    font-size: 28px;
+  }
+
+  .playlist-name {
+    font-size: 14px;
+  }
+
+  .playlist-stats {
+    font-size: 12px;
+  }
+}

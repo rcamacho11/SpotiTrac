@@ -1,107 +1,57 @@
 /* src/components/Sidebar/Sidebar.css */
 .sidebar-component {
-    position: fixed;
-    display: inline-block;
-    height: 100vh;
-    width: 330px;
+  font-family: "Inter", Helvetica;
+  width: 100%;
 }
 
-.sidebar-component .sidebar-container {
-    position: relative;
-    display: flex;
-    height: 800px;
-    width: 330px;
+.sidebar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 8px;
 }
 
-.sidebar-component .sidebar-img {
-    background-image: url(../../import/Sidebar.svg);
-    background-size: 100% 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    height: auto;
-    width: 340px;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+.profile-image {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 10px;
 }
 
-.sidebar-component .profile-picture {
-    position: absolute;
-    width: 170px;
-    height: 170px;
-    border-radius: 50%;
-    object-fit: cover;
-    top: 25px;
-    left: 80px;
+.username {
+  color: #000;
+  font-size: 20px;
+  font-weight: 900;
+  text-align: center;
+  margin: 0 0 10px;
 }
 
-.sidebar-component .username {
-    color: black;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 30px;
-    font-weight: 900;
-    position: absolute;
-    transform: rotate(-90deg);
-    transform-origin: left center;
-    top: 153px;
-    left: 267px;
+.num-playlists {
+  color: #737373;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  margin: 0;
 }
 
-.sidebar-component .num-playlists {
-    color: black;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 30px;
-    font-weight: 900;
-    position: absolute;
-    transform: translate(-50%, -50%);
-    top: 251px;
-    left: 137px;
-}
+@media (max-width: 768px) {
+  .sidebar-container {
+    padding: 15px;
+  }
 
-.sidebar-component .num-followers {
-    color: black;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 45px;
-    font-weight: 900;
-    position: absolute;
-    transform: translate(-100%, -100%);
-    top: 595px;
-    left: 175px;
-}
+  .profile-image {
+    width: 80px;
+    height: 80px;
+  }
 
-.sidebar-component .num-following {
-    color: #D9D9D9;
-    -webkit-text-stroke: 2px black;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 45px;
-    font-weight: 900;
-    position: absolute;
-    transform: translate(-100%, -100%);
-    top: 634px;
-    left: 175px;
-}
+  .username {
+    font-size: 18px;
+  }
 
-.sidebar-component .top-playlist {
-    color: black;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 24px;
-    font-weight: 500;
-    position: absolute;
-    top: 721px;
-    left: 13px;
-}
-
-.sidebar-component .num-listens {
-    color: black;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 24px;
-    font-weight: 900;
-    position: absolute;
-    transform: translate(-100%, -100%);
-    top: 750px;
-    left: 234px;
+  .num-playlists {
+    font-size: 14px;
+  }
 }

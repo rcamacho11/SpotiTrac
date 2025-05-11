@@ -1,0 +1,198 @@
+/* src/styles/SongsPage.css */
+.songs-page {
+    display: flex;
+    flex-direction: row;
+    min-height: 100vh;
+    background-color: #f5f5f5;
+  }
+  
+  .songs-container {
+    flex: 1;
+    padding: 120px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  .songs-header {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  
+  .songs-title {
+    color: #000;
+    font-family: "Inter", Helvetica;
+    font-size: 32px;
+    font-weight: 900;
+    margin: 0 0 15px;
+  }
+  
+  .songs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .songs-item {
+    display: grid;
+    grid-template-columns: 40px 2fr 2fr 1fr 1fr 1fr;
+    align-items: center;
+    padding: 10px;
+    background-color: #f7c948;
+    border-radius: 8px;
+  }
+  
+  .songs-number,
+  .songs-name,
+  .songs-artist,
+  .songs-listens,
+  .songs-likes,
+  .songs-comments {
+    color: #000;
+    font-family: "Inter", Helvetica;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+  }
+  
+  .songs-divider {
+    width: 100%;
+    height: 1px;
+    background-color: #737373;
+    margin: 5px 0;
+  }
+  
+  .back-button {
+    background-color: transparent;
+    border: 2px solid #C132AE;
+    color: #000;
+    font-family: "Inter", Helvetica;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 8px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .back-button:hover {
+    background-color: #C132AE;
+    color: white;
+  }
+  
+  .songs-player {
+    margin-top: 10px;
+    width: 100%;
+    border-radius: 12px;
+  }
+  
+  .feedback-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  
+  .feedback-button {
+    background-color: #e0e0e0;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  
+  .feedback-button.liked {
+    background-color: #1DB954;
+    color: white;
+  }
+  
+  .feedback-button.disliked {
+    background-color: #e74c3c;
+    color: white;
+  }
+  
+  .comment-container {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  
+  .comment-input {
+    width: 100%;
+    max-width: 300px;
+    padding: 6px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+  }
+  
+  .comment-button {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    background-color: #4a90e2;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  
+  .comment-button:hover {
+    background-color: #357abd;
+  }
+  
+  .comments-section {
+    margin-top: 10px;
+  }
+  
+  .comments-section ul {
+    padding-left: 20px;
+    list-style: none;
+  }
+  
+  @media (max-width: 768px) {
+    .songs-page {
+      flex-direction: column;
+    }
+  
+    .songs-container {
+      padding: 110px 10px 10px;
+    }
+  
+    .songs-title {
+      font-size: 28px;
+    }
+  
+    .songs-item {
+      grid-template-columns: 40px 1fr;
+      gap: 5px;
+      text-align: center;
+    }
+  
+    .songs-number,
+    .songs-name,
+    .songs-artist,
+    .songs-listens,
+    .songs-likes,
+    .songs-comments {
+      font-size: 14px;
+    }
+  
+    .songs-artist,
+    .songs-listens,
+    .songs-likes,
+    .songs-comments {
+      grid-column: 1 / -1;
+    }
+  
+    .comment-input {
+      max-width: 100%;
+    }
+  }

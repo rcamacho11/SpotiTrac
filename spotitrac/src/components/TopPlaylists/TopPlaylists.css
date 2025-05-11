@@ -1,81 +1,79 @@
 /* src/components/TopPlaylists/TopPlaylists.css */
 .top-playlists-component {
-    position: relative;
-    display: inline-block;
-}
-
-.top-playlists-container {
-    display: flex;
-    height: auto;
+    font-family: "Inter", Helvetica;
     width: 100%;
-    max-width: 800px;
-}
-
-.top-playlists-header {
+  }
+  
+  .top-playlists-container {
     width: 100%;
-    height: auto;
+  }
+  
+  .top-playlists-header {
     background-color: #000;
-    border-radius: 25px;
-    position: relative;
+    border-radius: 15px;
     padding: 15px;
-}
-
-.top-playlists-line {
+  }
+  
+  .top-playlists-line {
     width: 100%;
     height: 1px;
     background-color: white;
-    position: absolute;
-    top: 15px;
-}
-
-.top-playlists-title {
-    color: white;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 48px;
-    font-weight: 900;
-    margin-left: 20px;
-    margin-top: 10px;
     margin-bottom: 10px;
-}
-
-.top-playlists-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 0 15px 15px 15px;
-    margin-left: 10px;
-}
-
-.playlist-item {
+  }
+  
+  .top-playlists-title {
+    color: white;
+    font-size: 32px;
+    font-weight: 900;
+    margin: 0 0 15px 10px;
+  }
+  
+  .top-playlists-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    padding: 0 10px 15px;
+  }
+  
+  .playlist-item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 150px;
-    margin-bottom: 10px;
-}
-
-.playlist-name {
+    text-align: center;
+  }
+  
+  .playlist-name {
     color: #777777;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 600;
     margin-top: 5px;
-    text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
-}
-
-.playlist-stats {
+  }
+  
+  .playlist-stats {
     color: white;
-    font-family: "Inter-Black", Helvetica;
     font-size: 16px;
     font-weight: 600;
     margin-top: 5px;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-}
+  }
+  
+  @media (max-width: 768px) {
+    .top-playlists-title {
+      font-size: 28px;
+    }
+  
+    .top-playlists-list {
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+  
+    .playlist-name {
+      font-size: 16px;
+    }
+  
+    .playlist-stats {
+      font-size: 14px;
+    }
+  }

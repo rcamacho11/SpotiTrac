@@ -3,7 +3,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import "./Toolbar.css";
 
-const Toolbar = ({ style, className = "" }) => {
+const Toolbar = ({ className = "" }) => {
     const navigate = useNavigate();
 
     const handleHomeClick = () => {
@@ -15,21 +15,12 @@ const Toolbar = ({ style, className = "" }) => {
     };
 
     return (
-        <div className={`toolbar-component ${className}`} style={style}>
+        <div className={`toolbar-component ${className}`}>
             <div className="toolbar-container">
-                <div className="toolbar-header">
-                    <div className="toolbar-line"></div>
-                    <div className="toolbar-logo"></div>
-                    <div
-                        className="toolbar-settings"
-                        onClick={handleSettingsClick}
-                        style={{ cursor: "pointer" }}
-                    ></div>
-                    <div
-                        className="toolbar-profile"
-                        onClick={handleHomeClick}
-                        style={{ cursor: "pointer" }}
-                    ></div>
+                <div className="toolbar-logo">MusicApp</div>
+                <div className="toolbar-actions">
+                    <div className="toolbar-settings" onClick={handleSettingsClick}></div>
+                    <div className="toolbar-profile" onClick={handleHomeClick}></div>
                     <div className="toolbar-arrow"></div>
                 </div>
             </div>

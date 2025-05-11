@@ -2,22 +2,16 @@
 import React from "react";
 import "./Sidebar.css";
 
-const Sidebar = ({ user, style, className = "" }) => {
-    return (
-        <div className={`sidebar-component ${className}`} style={style}>
-            <div className="sidebar-container">
-                <div className="sidebar-img">
-                    <img className="profile-picture" src={user.profilePicture} alt="Profile" />
-                    <h1 className="username">{`${user.name}`}</h1>
-                    <h2 className="num-playlists">{`${user.numPlaylists}`}</h2>
-                    <h2 className="num-followers">{`${user.numFollowers}`}</h2>
-                    <h2 className="num-following">{`${user.numFollowing}`}</h2>
-                    <h3 className="top-playlist">{`${user.topPlaylist}`}</h3>
-                    <h3 className="num-listens">{`${user.numListens}`}</h3>
-                </div>
-            </div>
-        </div>
-    );
+const Sidebar = ({ user, className = "" }) => {
+  return (
+    <div className={`sidebar-component ${className}`}>
+      <div className="sidebar-container">
+        <img className="profile-image" src={user.profilePicture} alt="Profile" />
+        <h1 className="username">{user.name}</h1>
+        <p className="num-playlists">{user.numPlaylists} Playlists</p>
+      </div>
+    </div>
+  );
 };
 
 export default Sidebar;
