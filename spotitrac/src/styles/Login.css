@@ -1,0 +1,138 @@
+/* src/styles/Login.css */
+.login-page {
+    background-color: #000000;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    height: 100vh;
+    position: relative;
+}
+
+.login-page .video-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+.login-page .ticket-container {
+    background-color: transparent;
+    height: 982px;
+    width: 1512px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.login-page .ticket-group {
+    background-image: url(../import/LoginTicket.svg);
+    background-size: 100% 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    height: auto;
+    width: 500px;
+}
+
+.login-page .ticket-form {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    gap: 20px;
+    top: 40%;
+    width: 300px;
+}
+
+.login-page .ticket-input {
+    background-color: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: "Inter", Helvetica;
+    font-size: 16px;
+    color: #000000;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.login-page .ticket-input:focus {
+    outline: none;
+    border-color: #28A9EA;
+}
+
+.login-page .login-button {
+    all: unset;
+    background-image: url(../import/LoginButton.svg);
+    background-size: 100% 100%;
+    pointer-events: auto;
+    position: relative;
+    cursor: pointer;
+    top: 130px;
+    height: 100px;
+    width: 300px;
+}
+
+.login-page .login-button:hover {
+    background-image: url(../import/LoginButtonHover.svg);
+}
+
+.login-page .ticket-text-wrapper {
+    color: black;
+    font-family: "Inter-Black", Helvetica;
+    font-size: 30px;
+    font-weight: 900;
+    pointer-events: auto;
+    position: relative;
+    top: 300px;
+    left: 140px;
+    width: 150px;
+    height: auto;
+    background-color: #D9D9D9;
+    cursor: pointer;
+    text-align: center;
+}
+
+.login-page .ticket-text-wrapper:hover {
+    color: #28A9EA;
+}
+
+.login-page .ticket-error-message {
+    color: #ff0000;
+    font-family: "Inter", Helvetica;
+    font-size: 16px;
+    position: absolute;
+    top: 30%;
+    text-align: center;
+    width: 300px;
+}
+
+@media (max-width: 768px) {
+    .login-page .ticket-container {
+        width: 100%;
+        height: auto;
+    }
+    .login-page .ticket-group {
+        width: 80%;
+        max-width: 400px;
+    }
+    .login-page .ticket-form {
+        width: 80%;
+        max-width: 250px;
+    }
+    .login-page .login-button {
+        width: 100%;
+        max-width: 250px;
+    }
+    .login-page .ticket-text-wrapper {
+        left: 50%;
+        transform: translateX(-50%);
+        top: 280px;
+        width: 120px;
+        font-size: 24px;
+    }
+}

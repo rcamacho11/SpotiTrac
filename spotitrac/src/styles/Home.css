@@ -1,0 +1,92 @@
+/* src/styles/Home.css */
+.home-page {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: auto;
+}
+
+.video-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.home-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  color: #ffffff;
+  font-family: "Inter", Helvetica;
+  max-width: 1200px;
+  width: 100%;
+  padding: 20px;
+}
+
+.home-content h1 {
+  font-size: 48px;
+  margin-bottom: 20px;
+}
+
+.error-message {
+  color: #ff0000;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+.playlist-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+
+.playlist-ticket {
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 8px;
+  padding: 20px;
+  width: 250px;
+  text-align: left;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+
+.playlist-ticket:hover {
+  transform: scale(1.05);
+}
+
+.playlist-ticket h3 {
+  font-size: 20px;
+  margin-bottom: 10px;
+  color: #000000;
+}
+
+.playlist-ticket p {
+  font-size: 14px;
+  color: #333333;
+  margin-bottom: 10px;
+}
+
+.playlist-image {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+@media (max-width: 768px) {
+  .home-content h1 {
+      font-size: 36px;
+  }
+  .playlist-ticket {
+      width: 100%;
+      max-width: 300px;
+  }
+}

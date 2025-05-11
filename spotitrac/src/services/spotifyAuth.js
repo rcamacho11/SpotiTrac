@@ -1,12 +1,14 @@
-const clientId = "8211a06954d64955bf6713697deef133";
-const redirectUri = "http://127.0.0.1:3000/home";
+// src/services/spotifyAuth.js
+const clientId = "8211a06954d64955bf6713697deef133"; // Verify this matches your Spotify app
+const redirectUri = "http://127.0.0.1:3000/callback"; // Verify this matches the dashboard
 
-// Start the Spotify OAuth flow
 export async function redirectToAuthCodeFlow() {
+    console.log('Starting Spotify auth flow');
     const verifier = generateCodeVerifier(128);
     const challenge = await generateCodeChallenge(verifier);
 
     localStorage.setItem("verifier", verifier);
+    console.log('Stored code_verifier:', verifier);
 
     const params = new URLSearchParams();
     params.append("client_id", clientId);
@@ -15,14 +17,21 @@ export async function redirectToAuthCodeFlow() {
     params.append("scope", "user-read-private user-read-email playlist-read-private");
     params.append("code_challenge_method", "S256");
     params.append("code_challenge", challenge);
-    params.append("show_dialog", "true"); // Optional: force login dialog every time
+    params.append("show_dialog", "true");
 
-    window.location = `https://accounts.spotify.com/authorize?${params.toString()}`;
+    const authUrl = `https://accounts.spotify.com/authorize?${params.toString()}`;
+    console.log('Redirecting to:', authUrl);
+    window.location = authUrl;
 }
 
-// Exchange authorization code for access token
 export async function getAccessToken(code) {
+    console.log('Fetching access token with code:', code);
     const verifier = localStorage.getItem("verifier");
+    if (!verifier) {
+        console.error('No code verifier found in localStorage');
+        return null;
+    }
+
     const params = new URLSearchParams();
     params.append("client_id", clientId);
     params.append("grant_type", "authorization_code");
@@ -30,80 +39,65 @@ export async function getAccessToken(code) {
     params.append("redirect_uri", redirectUri);
     params.append("code_verifier", verifier);
 
-    console.log('Sending token request with params:', params.toString());
+    try {
+        const result = await fetch("https://accounts.spotify.com/api/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: params
+        });
 
-    const result = await fetch("https://accounts.spotify.com/api/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: params
-    });
+        const data = await result.json();
+        console.log('Access token response:', JSON.stringify(data, null, 2));
 
-    const data = await result.json();
-    console.log('Access token response:', data);
-
-    if (!result.ok) {
-        console.error('Failed to fetch access token:', result.status, result.statusText);
-    }
-
-    if (data.access_token) {
-        localStorage.setItem('access_token', data.access_token);
-    }
-
-    return data.access_token;
-}
-
-// Get user profile
-export async function fetchSpotifyProfile() {
-    const accessToken = localStorage.getItem('access_token');
-    if (!accessToken) {
-        console.error('No access token found.');
-        return null;
-    }
-
-    const response = await fetch('https://api.spotify.com/v1/me', {
-        headers: {
-            Authorization: 'Bearer ' + accessToken
+        if (!result.ok) {
+            console.error('Failed to fetch access token:', result.status, JSON.stringify(data, null, 2));
+            return null;
         }
-    });
 
-    if (!response.ok) {
-        console.error('Spotify profile fetch error:', response.status, response.statusText);
+        if (data.access_token) {
+            localStorage.setItem('access_token', data.access_token);
+            console.log('Stored access_token:', data.access_token);
+        }
+
+        return data.access_token;
+    } catch (err) {
+        console.error('Error fetching access token:', err);
         return null;
     }
-
-    const data = await response.json();
-
-    if (data?.id) {
-        localStorage.setItem('spotify_user_id', data.id);
-    }
-
-    return data;    
 }
 
-// Get user playlists
 export async function fetchUserPlaylists() {
     const accessToken = localStorage.getItem('access_token');
+    console.log('Fetching playlists with access_token:', accessToken ? 'Present' : 'Missing');
+
     if (!accessToken) {
         console.error('No access token found.');
         return null;
     }
 
-    const response = await fetch('https://api.spotify.com/v1/me/playlists', {
-        headers: {
-            Authorization: 'Bearer ' + accessToken
-        }
-    });
+    try {
+        const response = await fetch('https://api.spotify.com/v1/me/playlists', {
+            headers: {
+                Authorization: 'Bearer ' + accessToken
+            }
+        });
 
-    if (!response.ok) {
-        console.error('Spotify playlists fetch error:', response.status, response.statusText);
+        if (!response.ok) {
+            console.error('Spotify playlists fetch error:', response.status, response.statusText);
+            const errorData = await response.json();
+            console.error('Error details:', JSON.stringify(errorData, null, 2));
+            return null;
+        }
+
+        const data = await response.json();
+        console.log('Playlists fetched:', JSON.stringify(data, null, 2));
+        return data;
+    } catch (err) {
+        console.error('Network error fetching playlists:', err);
         return null;
     }
-
-    const data = await response.json();
-    return data;
 }
 
-// PKCE helper functions
 function generateCodeVerifier(length) {
     let text = '';
     const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -118,27 +112,4 @@ async function generateCodeChallenge(codeVerifier) {
     const digest = await window.crypto.subtle.digest('SHA-256', data);
     return btoa(String.fromCharCode(...new Uint8Array(digest)))
         .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-// Get tracks of a specific playlist
-export async function fetchPlaylistTracks(playlistId) {
-    const accessToken = localStorage.getItem('access_token');
-    if (!accessToken) {
-        console.error('No access token found.');
-        return null;
-    }
-
-    const response = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}/tracks`, {
-        headers: {
-            Authorization: 'Bearer ' + accessToken
-        }
-    });
-
-    if (!response.ok) {
-        console.error('Spotify playlist tracks fetch error:', response.status, response.statusText);
-        return null;
-    }
-
-    const data = await response.json();
-    return data;
 }

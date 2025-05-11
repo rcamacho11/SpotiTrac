@@ -1,0 +1,49 @@
+/* src/styles/Signup.css */
+.signup-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background-color: #000000;
+    color: #ffffff;
+    font-family: "Inter", Helvetica;
+}
+
+.signup-page h1 {
+    font-size: 36px;
+    margin-bottom: 20px;
+}
+
+.signup-page form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 300px;
+}
+
+.signup-page input {
+    padding: 10px;
+    border: 2px solid #ffffff;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.signup-page button {
+    padding: 10px;
+    background-color: #1DB954;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.signup-page button:hover {
+    background-color: #17a34a;
+}
+
+.error-message {
+    color: #ff0000;
+    font-size: 14px;
+}

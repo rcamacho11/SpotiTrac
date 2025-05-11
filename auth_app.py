@@ -7,16 +7,22 @@ import datetime
 import os
 
 app = Flask(__name__)
-# Enable CORS for all routes to allow React frontend to connect
-CORS(app)
+# Allow both localhost and 127.0.0.1 origins
+CORS(app, resources={
+    r"/auth/*": {
+        "origins": ["http://localhost:3000", "http://127.0.0.1:3000"],
+        "allow_headers": ["Content-Type", "Authorization"],
+        "methods": ["GET", "POST", "OPTIONS"],
+        "supports_credentials": True
+    }
+})
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///music_app.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SECRET_KEY'] = os.urandom(24)  # Used for JWT
+app.config['SECRET_KEY'] = os.urandom(24)
 
 db = SQLAlchemy(app)
 
-# User model (same as in the original code)
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(64), unique=True, nullable=False, index=True)
@@ -33,89 +39,72 @@ class User(db.Model):
     def __repr__(self):
         return f'<User {self.username}>'
 
-# Authentication routes
 @app.route('/auth/register', methods=['POST'])
 def register():
     data = request.get_json()
     
-    # Check if email already exists
     if User.query.filter_by(email=data['email']).first():
         return jsonify({"message": "Email already registered"}), 400
     
-    # Check if username already exists
     if User.query.filter_by(username=data['username']).first():
         return jsonify({"message": "Username already taken"}), 400
     
-    # Create new user
     new_user = User(username=data['username'], email=data['email'])
     new_user.set_password(data['password'])
     
     db.session.add(new_user)
     db.session.commit()
     
-    # Generate JWT token
     token = jwt.encode({
         'user_id': new_user.id,
-        'exp': datetime.datetime.utcnow() + datetime.timedelta(days=1)  # Token expires in 1 day
+        'exp': datetime.datetime.utcnow() + datetime.timedelta(days=1)
     }, app.config['SECRET_KEY'], algorithm='HS256')
     
     return jsonify({"token": token, "user": {"username": new_user.username, "email": new_user.email}}), 201
 
-@app.route('/auth/login', methods=['POST'])
+@app.route('/auth/login', methods=['POST', 'OPTIONS'])
 def login():
+    if request.method == 'OPTIONS':
+        return jsonify({}), 200  # Handle preflight request
+    
     data = request.get_json()
     
-    # Find user by email
     user = User.query.filter_by(email=data['email']).first()
     
-    # Check if user exists and password is correct
     if not user or not user.check_password(data['password']):
         return jsonify({"message": "Invalid email or password"}), 401
     
-    # Generate JWT token
     token = jwt.encode({
         'user_id': user.id,
-        'exp': datetime.datetime.utcnow() + datetime.timedelta(days=1)  # Token expires in 1 day
+        'exp': datetime.datetime.utcnow() + datetime.timedelta(days=1)
     }, app.config['SECRET_KEY'], algorithm='HS256')
     
     return jsonify({"token": token, "user": {"username": user.username, "email": user.email}}), 200
 
-# Middleware to verify JWT token
-def token_required(f):
-    def decorated(*args, **kwargs):
-        token = None
-        
-        if 'Authorization' in request.headers:
-            token = request.headers['Authorization'].split(' ')[1]
-        
-        if not token:
-            return jsonify({"message": "Token is missing"}), 401
-        
-        try:
-            data = jwt.decode(token, app.config['SECRET_KEY'], algorithms=['HS256'])
-            current_user = User.query.get(data['user_id'])
-        except:
-            return jsonify({"message": "Token is invalid"}), 401
-        
-        return f(current_user, *args, **kwargs)
-    
-    decorated.__name__ = f.__name__  # Fix for endpoint name
-    return decorated
-
-# Protected route example
 @app.route('/auth/user', methods=['GET'])
-@token_required
-def get_user(current_user):
+def get_user():
+    token = request.headers.get('Authorization', '').split(' ')[1] if 'Authorization' in request.headers else None
+    
+    if not token:
+        return jsonify({"message": "Token is missing"}), 401
+    
+    try:
+        data = jwt.decode(token, app.config['SECRET_KEY'], algorithms=['HS256'])
+        current_user = User.query.get(data['user_id'])
+        if not current_user:
+            return jsonify({"message": "User not found"}), 404
+    except:
+        return jsonify({"message": "Token is invalid"}), 401
+    
     return jsonify({
         "username": current_user.username,
         "email": current_user.email
     }), 200
 
-# Create database tables
 def initialize_db():
     with app.app_context():
         db.create_all()
 
 if __name__ == '__main__':
     initialize_db()
-    app.run(debug=True)
+    app.run(debug=True, port=5000)
