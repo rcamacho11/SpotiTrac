@@ -253,35 +253,19 @@ const Home = () => {
           className="homepage-top-friends"
           style={{ top: '0px', left: '0px' }}/>
 
-<<<<<<< HEAD
-        <MostData 
-          mostSongLikes={mostData.mostSongLikes}
-          mostSongComments={mostData.mostSongComments}
-          mostPlaylistLikes={mostData.mostPlaylistLikes}
-          mostPlaylistComments={mostData.mostPlaylistComments}
-          className="homepage-most-data"
-          style={{top: '0px', left: '0px'}}/>
-
-        <TopPlaylists 
-          playlists={playlistsData}
-          className="homepage-top-playlists"
-          style={{ top: '-0px', left: '-0px' }}/>
-      </div>
-      
-=======
       <MostData 
         mostSongLikes={mostData.mostSongLikes}
         mostSongComments={mostData.mostSongComments}
         mostPlaylistLikes={mostData.mostPlaylistLikes}
         mostPlaylistComments={mostData.mostPlaylistComments}
         className="homepage-most-data"
-        style={{ top: '-530px', left: '530px' }}
+        style={{ top: '-0px', left: '0px' }}
       />
 
       <TopPlaylists 
         playlists={playlistsData}
         className="homepage-top-playlists"
-        style={{ top: '-100px', left: '-270px' }}
+        style={{ top: '0px', left: '0px' }}
       />
 
       {/* Debug Section */}
@@ -452,7 +436,7 @@ const Home = () => {
           </ul>
         </div>
       )}
->>>>>>> 5751e6cec91cdcbf49a0f87f8243a7fa91844e0b
+    </div>
     </div>
   );
 };
