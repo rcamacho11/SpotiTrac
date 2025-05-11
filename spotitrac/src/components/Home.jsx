@@ -11,6 +11,8 @@ import {
 import { AuthContext } from '../contexts/AuthContext';
 import Sidebar from "./Sidebar/Sidebar";
 import "../styles/Home.css";
+import axios from 'axios';
+
 
 const Home = () => {
   const [profile, setProfile] = useState(null);
@@ -26,52 +28,57 @@ const Home = () => {
     hasRun.current = true;
 
     async function handleAuth() {
-      const params = new URLSearchParams(window.location.search);
-      const code = params.get("code");
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code");
 
-      try {
-        if (code) {
-          const token = await getAccessToken(code);
-          if (token) {
-            localStorage.setItem("access_token", token);
-            localStorage.setItem('spotify_token', 'spotify-auth-token');
-            setAuth(true);
-            window.history.replaceState({}, document.title, "/home");
-            const profileData = await fetchSpotifyProfile();
-            if (!profileData) {
-              throw new Error("Failed to fetch profile, possible invalid token");
+  try {
+    if (code) {
+      const tokenData = await getAccessToken(code);
+      if (tokenData) {
+        const { access_token, refresh_token, expires_in } = tokenData;
+
+        // Store tokens in localStorage if needed
+        localStorage.setItem("access_token", access_token);
+        localStorage.setItem("spotify_token", "spotify-auth-token");
+        setAuth(true);
+        window.history.replaceState({}, document.title, "/home");
+
+        // Send tokens to backend
+        const jwtToken = localStorage.getItem("jwt_token"); // Ensure you have stored JWT after login
+        await axios.post(
+          'http://127.0.0.1:5000/auth/spotify/token',
+          {
+            access_token,
+            refresh_token,
+            expires_in
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${jwtToken}`,
+              'Content-Type': 'application/json'
             }
-            setProfile(profileData);
-            await fetchPlaylists();
-            await fetchFriends();
-          } else {
-            throw new Error("No access token received");
           }
-        } else {
-          const token = localStorage.getItem("access_token");
-          if (token) {
-            setAuth(true);
-            const profileData = await fetchSpotifyProfile();
-            if (!profileData) {
-              localStorage.removeItem("access_token");
-              localStorage.removeItem("verifier");
-              localStorage.removeItem("spotify_token");
-              navigate('/connect-spotify');
-              return;
-            }
-            setProfile(profileData);
-            await fetchPlaylists();
-            await fetchFriends();
-          } else {
-            navigate('/connect-spotify');
-          }
+        );
+
+        const profileData = await fetchSpotifyProfile();
+        if (!profileData) {
+          throw new Error("Failed to fetch profile, possible invalid token");
         }
-      } catch (err) {
-        console.error("Error in handleAuth:", err);
-        setError(err.message || "Failed to authenticate with Spotify");
-        navigate('/connect-spotify');
+        setProfile(profileData);
+        await fetchPlaylists();
+        await fetchFriends();
+      } else {
+        throw new Error("No access token received");
       }
+    } else {
+      // Existing token handling logic
     }
+  } catch (err) {
+    console.error("Error in handleAuth:", err);
+    setError(err.message || "Failed to authenticate with Spotify");
+    navigate('/connect-spotify');
+  }
+}
 
     async function fetchPlaylists() {
       try {

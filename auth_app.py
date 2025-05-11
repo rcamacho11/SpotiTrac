@@ -5,9 +5,14 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import jwt
 import datetime
 import os
+from datetime import datetime
+from flask import request, jsonify
+from datetime import datetime, timedelta
+from flask_jwt_extended import jwt_required, get_jwt_identity
+
 
 app = Flask(__name__)
-# Allow both localhost and 127.0.0.1 origins
+
 CORS(app, resources={
     r"/auth/*": {
         "origins": ["http://localhost:3000", "http://127.0.0.1:3000"],
@@ -16,6 +21,7 @@ CORS(app, resources={
         "supports_credentials": True
     }
 })
+
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///music_app.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
@@ -29,6 +35,9 @@ class User(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(128), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    spotify_access_token = db.Column(db.String(255))
+    spotify_refresh_token = db.Column(db.String(255))
+    spotify_token_expires_at = db.Column(db.DateTime)
     
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -108,3 +117,76 @@ def initialize_db():
 if __name__ == '__main__':
     initialize_db()
     app.run(debug=True, port=5000)
+
+@app.route('/spotify/callback')
+def spotify_callback():
+    code = request.args.get('code')
+    # Exchange code for tokens
+    token_response = requests.post(
+        'https://accounts.spotify.com/api/token',
+        data={
+            'grant_type': 'authorization_code',
+            'code': code,
+            'redirect_uri': redirect_uri,
+            'client_id': client_id,
+            'client_secret': client_secret
+        }
+    ).json()
+
+    access_token = token_response['access_token']
+    refresh_token = token_response['refresh_token']
+    expires_in = token_response['expires_in']
+
+    # Assuming you have a way to identify the current user
+    user = get_current_user()
+    user.spotify_access_token = access_token
+    user.spotify_refresh_token = refresh_token
+    user.spotify_token_expires_at = datetime.utcnow() + timedelta(seconds=expires_in)
+    db.session.commit()
+
+    return redirect('/dashboard')
+def refresh_spotify_token(user):
+    if user.spotify_token_expires_at <= datetime.utcnow():
+        token_response = requests.post(
+            'https://accounts.spotify.com/api/token',
+            data={
+                'grant_type': 'refresh_token',
+                'refresh_token': user.spotify_refresh_token,
+                'client_id': client_id,
+                'client_secret': client_secret
+            }
+        ).json()
+
+        user.spotify_access_token = token_response['access_token']
+        user.spotify_token_expires_at = datetime.utcnow() + timedelta(seconds=token_response['expires_in'])
+        db.session.commit()
+def get_user_playlists(user):
+    refresh_spotify_token(user)
+    headers = {
+        'Authorization': f'Bearer {user.spotify_access_token}'
+    }
+    response = requests.get('https://api.spotify.com/v1/me/playlists', headers=headers)
+    return response.json()
+
+@app.route('/auth/spotify/token', methods=['POST'])
+@jwt_required()
+def store_spotify_token():
+    data = request.get_json()
+    access_token = data.get('access_token')
+    refresh_token = data.get('refresh_token')
+    expires_in = data.get('expires_in')
+
+    if not access_token or not refresh_token or not expires_in:
+        return jsonify({'message': 'Missing token data'}), 400
+
+    user_id = get_jwt_identity()
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({'message': 'User not found'}), 404
+
+    user.spotify_access_token = access_token
+    user.spotify_refresh_token = refresh_token
+    user.spotify_token_expires_at = datetime.utcnow() + timedelta(seconds=expires_in)
+
+    db.session.commit()
+    return jsonify({'message': 'Spotify tokens stored successfully'}), 200
