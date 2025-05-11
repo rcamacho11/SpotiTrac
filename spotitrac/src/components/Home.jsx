@@ -82,7 +82,7 @@ const Home = ({ setAuth }) => {
         };
       });
 
-      const token = localStorage.getItem('jwt_token');
+      const token = localStorage.getItem('token');
       if (!token) {
         console.error('No JWT token found. Please log in.');
         setTracks(formattedTracks);
@@ -145,7 +145,7 @@ const Home = ({ setAuth }) => {
       console.error('Track or local ID not found.');
       return;
     }
-    const token = localStorage.getItem('jwt_token');
+    const token = localStorage.getItem('token');
     if (!token) {
       console.error('No JWT token found.');
       return;
@@ -181,7 +181,7 @@ const Home = ({ setAuth }) => {
     }
     const content = songFeedback[spotifyId].currentComment.trim();
     if (!content) return;
-    const token = localStorage.getItem('jwt_token');
+    const token = localStorage.getItem('token');
     if (!token) {
       console.error('No JWT token found.');
       return;
