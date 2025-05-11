@@ -27,9 +27,6 @@ const Signup = ({ setAuth }) => {
     }
     
     try {
-      // DEMO MODE: Skip API call and just simulate successful registration
-      // When your backend is ready, uncomment this code
-      /*
       const response = await fetch('http://localhost:5000/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -44,12 +41,6 @@ const Signup = ({ setAuth }) => {
         setError(parseRes.message || 'Registration failed');
         return;
       }
-      */
-      
-      // DEMO MODE: Always succeed in demo mode
-      console.log('Demo registration successful:', { username, email });
-      localStorage.setItem('token', 'fake-jwt-token');
-      setAuth(true);
       
     } catch (err) {
       setError('Error creating account');

@@ -27,15 +27,12 @@ const Home = ({ setAuth }) => {
     async function handleAuth() {
       const params = new URLSearchParams(window.location.search);
       const code = params.get("code");
-
       if (code) {
         const token = await getAccessToken(code);
-        localStorage.setItem("token", token);
+        localStorage.setItem("access_token", token);
         setAuth(true);
         window.history.replaceState({}, document.title, "/home");
-
-        const profileData = await fetchSpotifyProfile(token);
-        console.log('Fetched profile data:', profileData);
+        const profileData = await fetchSpotifyProfile();
         setProfile(profileData);
         await handleFetchSpotifyPlaylists();
       } else {
@@ -43,7 +40,6 @@ const Home = ({ setAuth }) => {
         if (token) {
           setAuth(true);
           const profileData = await fetchSpotifyProfile();
-          console.log('Fetched profile data:', profileData);
           setProfile(profileData);
           await handleFetchSpotifyPlaylists();
         }
@@ -74,21 +70,63 @@ const Home = ({ setAuth }) => {
     setSelectedIndex(index);
     const data = await fetchPlaylistTracks(playlist.id);
     if (data?.items) {
-      const formattedTracks = data.items.map((trackItem, idx) => {
-        const id = `${playlist.id}-${idx}`;
-        const link = trackItem.track.external_urls?.spotify || '';
-        return { id, link };
+      const formattedTracks = data.items.map((trackItem) => {
+        const track = trackItem.track;
+        return {
+          spotify_id: track.id,
+          name: track.name,
+          artists: track.artists.map(artist => artist.name).join(', '),
+          album: track.album.name,
+          duration: track.duration_ms / 1000,
+          link: track.external_urls.spotify
+        };
       });
-      setTracks(formattedTracks);
+
+      const token = localStorage.getItem('jwt_token');
+      if (!token) {
+        console.error('No JWT token found. Please log in.');
+        setTracks(formattedTracks);
+        setSongFeedback({});
+        return;
+      }
+
+      const tracksToSend = formattedTracks.map(track => ({
+        spotify_id: track.spotify_id,
+        title: track.name,
+        artist: track.artists,
+        album: track.album,
+        duration: track.duration
+      }));
+
+      const response = await fetch('http://localhost:5000/sync_and_get_feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ tracks: tracksToSend })
+      });
+
+      if (!response.ok) {
+        console.error('Failed to sync and get feedback:', response.statusText);
+        setTracks(formattedTracks);
+        setSongFeedback({});
+        return;
+      }
+
+      const feedbackData = await response.json();
+      const tracksWithLocalId = formattedTracks.map(track => {
+        const feedback = feedbackData.find(f => f.spotify_id === track.spotify_id);
+        return { ...track, local_id: feedback ? feedback.local_id : null };
+      });
+      setTracks(tracksWithLocalId);
 
       const feedbackInit = {};
-      formattedTracks.forEach(track => {
-        feedbackInit[track.id] = {
-          like: false,
-          dislike: false,
-          likes: 0,
-          dislikes: 0,
-          comments: [],
+      feedbackData.forEach(item => {
+        feedbackInit[item.spotify_id] = {
+          like: item.user_liked,
+          likes: item.likes,
+          comments: item.comments.map(comment => ({ text: comment.content, replies: [] })),
           currentComment: '',
           replyInputs: {},
           showReplyBoxes: {}
@@ -97,63 +135,84 @@ const Home = ({ setAuth }) => {
       setSongFeedback(feedbackInit);
     } else {
       setTracks([]);
+      setSongFeedback({});
     }
   };
 
-  const handleLike = (trackId) => {
-    setSongFeedback(prev => {
-      const fb = prev[trackId];
-      const isLiked = fb.like;
-      const isDisliked = fb.dislike;
-      return {
-        ...prev,
-        [trackId]: {
-          ...fb,
-          like: !isLiked,
-          dislike: false,
-          likes: isLiked ? fb.likes - 1 : fb.likes + 1,
-          dislikes: isDisliked ? fb.dislikes - 1 : fb.dislikes
-        }
-      };
+  const handleLike = async (spotifyId) => {
+    const track = tracks.find(t => t.spotify_id === spotifyId);
+    if (!track || !track.local_id) {
+      console.error('Track or local ID not found.');
+      return;
+    }
+    const token = localStorage.getItem('jwt_token');
+    if (!token) {
+      console.error('No JWT token found.');
+      return;
+    }
+    const response = await fetch('http://localhost:5000/toggle_like', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ song_id: track.local_id })
     });
-  };
-
-  const handleDislike = (trackId) => {
-    setSongFeedback(prev => {
-      const fb = prev[trackId];
-      const isDisliked = fb.dislike;
-      const isLiked = fb.like;
-      return {
-        ...prev,
-        [trackId]: {
-          ...fb,
-          dislike: !isDisliked,
-          like: false,
-          dislikes: isDisliked ? fb.dislikes - 1 : fb.dislikes + 1,
-          likes: isLiked ? fb.likes - 1 : fb.likes
-        }
-      };
-    });
-  };
-
-  const handleCommentInputChange = (trackId, value) => {
+    if (!response.ok) {
+      console.error('Failed to toggle like:', response.statusText);
+      return;
+    }
+    const data = await response.json();
     setSongFeedback(prev => ({
       ...prev,
-      [trackId]: { ...prev[trackId], currentComment: value }
+      [spotifyId]: {
+        ...prev[spotifyId],
+        like: data.action === 'liked',
+        likes: data.total_likes
+      }
     }));
   };
 
-  const handlePostComment = (trackId) => {
-    const trimmed = songFeedback[trackId].currentComment.trim();
-    if (!trimmed) return;
-    const newComment = { text: trimmed, replies: [] };
+  const handlePostComment = async (spotifyId) => {
+    const track = tracks.find(t => t.spotify_id === spotifyId);
+    if (!track || !track.local_id) {
+      console.error('Track or local ID not found.');
+      return;
+    }
+    const content = songFeedback[spotifyId].currentComment.trim();
+    if (!content) return;
+    const token = localStorage.getItem('jwt_token');
+    if (!token) {
+      console.error('No JWT token found.');
+      return;
+    }
+    const response = await fetch('http://localhost:5000/post_comment', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ song_id: track.local_id, content })
+    });
+    if (!response.ok) {
+      console.error('Failed to post comment:', response.statusText);
+      return;
+    }
+    const newComment = await response.json();
     setSongFeedback(prev => ({
       ...prev,
-      [trackId]: {
-        ...prev[trackId],
-        comments: [...prev[trackId].comments, newComment],
+      [spotifyId]: {
+        ...prev[spotifyId],
+        comments: [...prev[spotifyId].comments, { text: newComment.content, replies: [] }],
         currentComment: ''
       }
+    }));
+  };
+
+  const handleCommentInputChange = (spotifyId, value) => {
+    setSongFeedback(prev => ({
+      ...prev,
+      [spotifyId]: { ...prev[spotifyId], currentComment: value }
     }));
   };
 
@@ -183,18 +242,9 @@ const Home = ({ setAuth }) => {
           <div>
             <h2>Welcome, {profile.display_name}!</h2>
             <div style={{ marginTop: '15px' }}>
-              <a
-                href={profile.external_urls?.spotify}
-                target="_blank"
-                rel="noreferrer"
-                title="Go to your Spotify profile"
-              >
+              <a href={profile.external_urls?.spotify} target="_blank" rel="noreferrer" title="Go to your Spotify profile">
                 <img
-                  src={
-                    profile.images && profile.images.length > 0
-                      ? profile.images[0].url
-                      : 'https://via.placeholder.com/150?text=Profile'
-                  }
+                  src={profile.images && profile.images.length > 0 ? profile.images[0].url : 'https://via.placeholder.com/150?text=Profile'}
                   alt="Spotify Profile"
                   width="150"
                   height="150"
@@ -207,42 +257,22 @@ const Home = ({ setAuth }) => {
       </div>
 
       <div className="main-content">
-        {/* Top Friends + Stats */}
         <div className="social-stats" style={{ marginBottom: '30px' }}>
-          <div className="top-friends" style={{
-            background: 'black',
-            borderRadius: '15px',
-            padding: '15px',
-            color: 'white',
-            marginBottom: '20px'
-          }}>
+          <div className="top-friends" style={{ background: 'black', borderRadius: '15px', padding: '15px', color: 'white', marginBottom: '20px' }}>
             <h2 style={{ marginBottom: '10px' }}>Top Friends</h2>
             <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
               {topFriends.map((friend, idx) => (
                 <div key={idx} style={{ textAlign: 'center' }}>
-                  <img
-                    src={friend.image}
-                    alt={friend.username}
-                    style={{
-                      width: '50px',
-                      height: '50px',
-                      borderRadius: '50%',
-                      objectFit: 'cover',
-                      marginBottom: '5px'
-                    }}
-                  />
+                  <img src={friend.image} alt={friend.username} style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover', marginBottom: '5px' }} />
                   <div style={{ fontSize: '12px' }}>{friend.username}</div>
                   <div style={{ fontSize: '10px' }}>{friend.listens} Listens</div>
                 </div>
               ))}
-              <div style={{ marginLeft: 'auto', cursor: 'pointer', fontSize: '12px' }}>
-                See All →
-              </div>
+              <div style={{ marginLeft: 'auto', cursor: 'pointer', fontSize: '12px' }}>See All →</div>
             </div>
           </div>
         </div>
 
-        {/* Playlist Cards */}
         {playlists.map((playlist, index) => (
           <div
             key={playlist.id}
@@ -253,43 +283,35 @@ const Home = ({ setAuth }) => {
             style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
           >
             {playlist.image && (
-              <img
-                src={playlist.image}
-                alt="Playlist Cover"
-                style={{ width: '60px', height: '60px', borderRadius: '10px', objectFit: 'cover' }}
-              />
+              <img src={playlist.image} alt="Playlist Cover" style={{ width: '60px', height: '60px', borderRadius: '10px', objectFit: 'cover' }} />
             )}
             <span>{playlist.title}</span>
           </div>
         ))}
 
-        {/* Tracks with Embedded Players */}
         {selectedIndex !== null && tracks.length > 0 && (
           <div className="tracks-list">
             <h3>Songs in "{playlists[selectedIndex].title}"</h3>
             <ul>
               {tracks.map((track) => (
-                <li key={track.id} style={{ marginBottom: '25px' }}>
-                  {/* Embed Spotify player */}
+                <li key={track.spotify_id} style={{ marginBottom: '25px' }}>
                   {track.link && (
                     <iframe
-                      src={`https://open.spotify.com/embed/track/${track.link.split('/track/')[1]?.split('?')[0]}`}
+                      src={`https://open.spotify.com/embed/track/${track.spotify_id}`}
                       width="100%"
                       height="80"
                       frameBorder="0"
                       allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                       loading="lazy"
-                      title={`Spotify player for ${track.id}`}
+                      title={`Spotify player for ${track.name}`}
                       style={{ borderRadius: '12px', marginTop: '8px' }}
                     ></iframe>
                   )}
-
-                  {/* Like/Dislike */}
                   <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <button
-                      onClick={() => handleLike(track.id)}
+                      onClick={() => handleLike(track.spotify_id)}
                       style={{
-                        backgroundColor: songFeedback[track.id]?.like ? '#1DB954' : '#e0e0e0',
+                        backgroundColor: songFeedback[track.spotify_id]?.like ? '#1DB954' : '#e0e0e0',
                         padding: '5px 10px',
                         border: 'none',
                         borderRadius: '4px',
@@ -298,171 +320,30 @@ const Home = ({ setAuth }) => {
                     >
                       👍 Like
                     </button>
-                    <span>{songFeedback[track.id]?.likes || 0}</span>
-                    <button
-                      onClick={() => handleDislike(track.id)}
-                      style={{
-                        backgroundColor: songFeedback[track.id]?.dislike ? '#e74c3c' : '#e0e0e0',
-                        padding: '5px 10px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      👎 Dislike
-                    </button>
-                    <span>{songFeedback[track.id]?.dislikes || 0}</span>
+                    <span>{songFeedback[track.spotify_id]?.likes || 0}</span>
                   </div>
-
-                  {/* Comment box */}
                   <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
                     <input
                       type="text"
                       placeholder="Add a comment..."
-                      value={songFeedback[track.id]?.currentComment || ''}
-                      onChange={(e) => handleCommentInputChange(track.id, e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          handlePostComment(track.id);
-                        }
-                      }}
-                      style={{
-                        width: '100%',
-                        maxWidth: '300px',
-                        padding: '6px',
-                        borderRadius: '4px',
-                        border: '1px solid #ccc'
-                      }}
+                      value={songFeedback[track.spotify_id]?.currentComment || ''}
+                      onChange={(e) => handleCommentInputChange(track.spotify_id, e.target.value)}
+                      onKeyDown={(e) => { if (e.key === 'Enter') handlePostComment(track.spotify_id); }}
+                      style={{ width: '100%', maxWidth: '300px', padding: '6px', borderRadius: '4px', border: '1px solid #ccc' }}
                     />
                     <button
-                      onClick={() => handlePostComment(track.id)}
-                      style={{
-                        padding: '6px 12px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        backgroundColor: '#4a90e2',
-                        color: 'white',
-                        cursor: 'pointer'
-                      }}
+                      onClick={() => handlePostComment(track.spotify_id)}
+                      style={{ padding: '6px 12px', border: 'none', borderRadius: '4px', backgroundColor: '#4a90e2', color: 'white', cursor: 'pointer' }}
                     >
                       Post
                     </button>
                   </div>
-
-                  {/* ✅ Comments list with Reply */}
-                  {songFeedback[track.id]?.comments.length > 0 && (
+                  {songFeedback[track.spotify_id]?.comments.length > 0 && (
                     <div style={{ marginTop: '10px' }}>
                       <strong>Comments:</strong>
                       <ul style={{ paddingLeft: '20px' }}>
-                        {songFeedback[track.id].comments.map((comment, idx) => (
-                          <li key={idx} style={{ marginTop: '5px' }}>
-                            {comment.text}
-                            <div style={{ marginTop: '5px' }}>
-                              <button
-                                onClick={() => {
-                                  setSongFeedback(prev => ({
-                                    ...prev,
-                                    [track.id]: {
-                                      ...prev[track.id],
-                                      showReplyBoxes: {
-                                        ...prev[track.id].showReplyBoxes,
-                                        [idx]: !prev[track.id].showReplyBoxes?.[idx]
-                                      }
-                                    }
-                                  }));
-                                }}
-                                style={{
-                                  marginTop: '5px',
-                                  fontSize: '12px',
-                                  color: '#4a90e2',
-                                  background: 'none',
-                                  border: 'none',
-                                  cursor: 'pointer'
-                                }}
-                              >
-                                Reply
-                              </button>
-
-                              {songFeedback[track.id]?.showReplyBoxes?.[idx] && (
-                                <div style={{ marginTop: '5px' }}>
-                                  <input
-                                    type="text"
-                                    placeholder="Write a reply..."
-                                    value={songFeedback[track.id]?.replyInputs?.[idx] || ''}
-                                    onChange={(e) => {
-                                      setSongFeedback(prev => ({
-                                        ...prev,
-                                        [track.id]: {
-                                          ...prev[track.id],
-                                          replyInputs: {
-                                            ...prev[track.id].replyInputs,
-                                            [idx]: e.target.value
-                                          }
-                                        }
-                                      }));
-                                    }}
-                                    onKeyDown={(e) => {
-                                      if (e.key === 'Enter') {
-                                        const replyText = songFeedback[track.id]?.replyInputs?.[idx]?.trim();
-                                        if (!replyText) return;
-                                        setSongFeedback(prev => {
-                                          const updatedComments = [...prev[track.id].comments];
-                                          updatedComments[idx].replies.push(replyText);
-                                          return {
-                                            ...prev,
-                                            [track.id]: {
-                                              ...prev[track.id],
-                                              comments: updatedComments,
-                                              replyInputs: {
-                                                ...prev[track.id].replyInputs,
-                                                [idx]: ''
-                                              }
-                                            }
-                                          };
-                                        });
-                                      }
-                                    }}
-                                    style={{
-                                      width: '100%',
-                                      maxWidth: '250px',
-                                      padding: '4px',
-                                      borderRadius: '4px',
-                                      border: '1px solid #ccc',
-                                      marginTop: '5px'
-                                    }}
-                                  />
-                                </div>
-                              )}
-                            </div>
-
-                            {/* ✅ Replies */}
-                            {comment.replies.length > 0 && (
-                              <ul style={{ paddingLeft: '20px', marginTop: '5px' }}>
-                                {comment.replies.map((reply, ridx) => (
-                                  <li key={ridx} style={{ display: 'flex', alignItems: 'center', marginTop: '5px' }}>
-                                    {profile && (
-                                      <img
-                                        src={
-                                          profile.images && profile.images.length > 0
-                                            ? profile.images[0].url
-                                            : 'https://via.placeholder.com/30?text=Profile'
-                                        }
-                                        alt="Your profile"
-                                        style={{
-                                          width: '30px',
-                                          height: '30px',
-                                          borderRadius: '50%',
-                                          objectFit: 'cover',
-                                          marginRight: '8px'
-                                        }}
-                                      />
-                                    )}
-                                    <span>{reply}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </li>
+                        {songFeedback[track.spotify_id].comments.map((comment, idx) => (
+                          <li key={idx} style={{ marginTop: '5px' }}>{comment.text}</li>
                         ))}
                       </ul>
                     </div>
