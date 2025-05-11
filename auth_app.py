@@ -5,11 +5,9 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import jwt
 import datetime
 import os
-from datetime import datetime
 from flask import request, jsonify
-from datetime import datetime, timedelta
 from flask_jwt_extended import jwt_required, get_jwt_identity
-
+import datetime
 
 app = Flask(__name__)
 
@@ -35,6 +33,7 @@ class User(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(128), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+    username = db.Column(db.String(64), unique=True, nullable=False, index=True)
     spotify_access_token = db.Column(db.String(255))
     spotify_refresh_token = db.Column(db.String(255))
     spotify_token_expires_at = db.Column(db.DateTime)
