@@ -1,0 +1,124 @@
+/* src/components/MostData.css */
+.most-data-component {
+    position: relative;
+    display: inline-block;
+    font-family: "Inter-Black", Helvetica;
+}
+
+.most-data-container {
+    display: flex;
+    height: auto;
+    margin: 0;
+    width: 800px;
+}
+
+.most-data-line {
+    position: absolute;
+    width: 100%;
+    height: 50px;
+    background-color: black;
+    border-radius: 25px 25px 0px 0px;
+    margin: 0 0;
+}
+
+.most-data-row {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.most-data-title {
+    position: absolute;
+    color: black;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 30px;
+    top: 30px;
+    margin-left: 20px;
+}
+
+.most-data-likes {
+    width: 270px;
+    height: 270px;
+    gap: 10px;
+    background-color: #D9D9D9;
+    border-radius: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.most-data-comments {
+    width: 450px;
+    height: 270px;
+    gap: 10px;
+    background-color: #D9D9D9;
+    border-radius: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.user-info {
+    margin-left: 20px;
+}
+
+.most-data-user {
+    position: absolute;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    top: 120px;
+    background-size: cover;
+    background-position: center;
+    object-fit: cover;
+    display: block;
+}
+
+.username {
+    position: absolute;
+    color: #737373;
+    top: 210px;
+}
+
+.circle-most-data {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    position: relative;
+    top: 120px;
+    left: 130px;
+}
+
+.like-data {
+    font-size: 50px;
+    font-weight: 900;
+    position: absolute;
+    top: 70px;
+    left: 140px;
+}
+
+.like-description {
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 25px;
+    position: absolute;
+    top: 150px;
+    left: 140px;
+}
+
+.comment-data {
+    font-size: 50px;
+    font-weight: 900;
+    color: white;
+    position: absolute;
+    top: 97px;
+    left: 187px;
+}
+
+.comment-description {
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 25px;
+    position: absolute;
+    top: 120px;
+    left: 280px;
+}

@@ -1,6 +1,6 @@
 // src/services/spotifyAuth.js
-const clientId = "8211a06954d64955bf6713697deef133"; // Verify this matches your Spotify app
-const redirectUri = "http://127.0.0.1:3000/callback"; // Verify this matches the dashboard
+const clientId = "8211a06954d64955bf6713697deef133";
+const redirectUri = "http://127.0.0.1:3000/callback";
 
 export async function redirectToAuthCodeFlow() {
     console.log('Starting Spotify auth flow');
@@ -66,6 +66,37 @@ export async function getAccessToken(code) {
     }
 }
 
+export async function fetchSpotifyProfile() {
+    const accessToken = localStorage.getItem('access_token');
+    console.log('Fetching profile with access_token:', accessToken ? 'Present' : 'Missing');
+    if (!accessToken) {
+        console.error('No access token found.');
+        return null;
+    }
+
+    try {
+        const response = await fetch('https://api.spotify.com/v1/me', {
+            headers: {
+                Authorization: 'Bearer ' + accessToken
+            }
+        });
+
+        if (!response.ok) {
+            console.error('Spotify profile fetch error:', response.status, response.statusText);
+            const errorData = await response.json();
+            console.error('Error details:', JSON.stringify(errorData, null, 2));
+            return null;
+        }
+
+        const data = await response.json();
+        console.log('Profile fetched:', JSON.stringify(data, null, 2));
+        return data;
+    } catch (err) {
+        console.error('Error fetching profile:', err);
+        return null;
+    }
+}
+
 export async function fetchUserPlaylists() {
     const accessToken = localStorage.getItem('access_token');
     console.log('Fetching playlists with access_token:', accessToken ? 'Present' : 'Missing');
@@ -94,6 +125,38 @@ export async function fetchUserPlaylists() {
         return data;
     } catch (err) {
         console.error('Network error fetching playlists:', err);
+        return null;
+    }
+}
+
+export async function fetchPlaylistTracks(playlistId) {
+    const accessToken = localStorage.getItem('access_token');
+    console.log('Fetching tracks for playlist:', playlistId, 'with access_token:', accessToken ? 'Present' : 'Missing');
+
+    if (!accessToken) {
+        console.error('No access token found.');
+        return null;
+    }
+
+    try {
+        const response = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}/tracks`, {
+            headers: {
+                Authorization: 'Bearer ' + accessToken
+            }
+        });
+
+        if (!response.ok) {
+            console.error('Spotify playlist tracks fetch error:', response.status, response.statusText);
+            const errorData = await response.json();
+            console.error('Error details:', JSON.stringify(errorData, null, 2));
+            return null;
+        }
+
+        const data = await response.json();
+        console.log('Tracks fetched:', JSON.stringify(data, null, 2));
+        return data;
+    } catch (err) {
+        console.error('Error fetching playlist tracks:', err);
         return null;
     }
 }
