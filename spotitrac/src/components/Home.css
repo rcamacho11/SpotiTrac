@@ -111,3 +111,7 @@
 .tracks-list img {
   flex-shrink: 0;
 }
+
+.tracks-list li:hover {
+  background-color: transparent !important;
+}
