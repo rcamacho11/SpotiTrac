@@ -5,21 +5,35 @@ const getApiUrl = () => {
   return process.env.REACT_APP_API_URL || 'http://localhost:5000';
 };
 
+// Validate token format
+const isValidJwtToken = (token) => {
+  if (!token || typeof token !== 'string') return false;
+  // JWT tokens have 3 parts separated by dots
+  const parts = token.split('.');
+  return parts.length === 3;
+};
+
+// Get token with validation
+const getValidToken = () => {
+  const token = localStorage.getItem('token');
+  
+  // Check if token is valid JWT format
+  if (!isValidJwtToken(token)) {
+    console.error("Invalid token format");
+    throw new Error("Invalid token: Not enough segments");
+  }
+  
+  return token;
+};
+
 // Add a new journal entry
 export const addJournalEntry = async (entryData) => {
   try {
-    const token = localStorage.getItem('token');
-    
-    if (!token) {
-      throw new Error('Not authenticated');
-    }
+    const token = getValidToken();
     
     // Enhanced debugging
     console.log('Adding journal entry:', entryData);
     console.log('API URL:', getApiUrl());
-    console.log('Token available:', !!token);
-    console.log('Token first 20 chars:', token.substring(0, 20) + '...');
-    console.log('Token format valid:', token.split('.').length === 3);
     
     const response = await fetch(`${getApiUrl()}/journal/entry`, {
       method: 'POST',
@@ -27,7 +41,6 @@ export const addJournalEntry = async (entryData) => {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`
       },
-      // Changed back to 'include' for credentials
       credentials: 'include',
       body: JSON.stringify(entryData)
     });
@@ -48,11 +61,7 @@ export const addJournalEntry = async (entryData) => {
 // Get journal entries for a specific track
 export const getJournalEntriesForTrack = async (trackId) => {
   try {
-    const token = localStorage.getItem('token');
-    
-    if (!token) {
-      throw new Error('Not authenticated');
-    }
+    const token = getValidToken();
     
     const response = await fetch(`${getApiUrl()}/journal/entries/${trackId}`, {
       method: 'GET',
@@ -80,11 +89,7 @@ export const getJournalEntriesForTrack = async (trackId) => {
 // Get top journaled tracks
 export const getTopJournaledTracks = async () => {
   try {
-    const token = localStorage.getItem('token');
-    
-    if (!token) {
-      throw new Error('Not authenticated');
-    }
+    const token = getValidToken();
     
     const response = await fetch(`${getApiUrl()}/journal/top-tracks`, {
       method: 'GET',
