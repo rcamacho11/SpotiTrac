@@ -51,6 +51,7 @@
 
 .main-content {
   position: relative;
+  margin-top: 100px;
   flex-grow: 1;
   padding: 40px;
   display: flex;
