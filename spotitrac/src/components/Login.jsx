@@ -22,7 +22,6 @@ const Login = ({ setAuth }) => {
 
     try {
       // DEMO MODE: Skip API call and just simulate successful login
-      /*
       const response = await fetch('http://localhost:5000/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -37,7 +36,6 @@ const Login = ({ setAuth }) => {
         setError(parseRes.message || 'Invalid credentials');
         return;
       }
-      */
 
       // DEMO MODE: Always succeed in demo mode
       console.log('Demo login successful:', { email, password });
