@@ -7,6 +7,12 @@ import {
   fetchPlaylistTracks,
   redirectToAuthCodeFlow
 } from '../services/spotifyAuth';
+import SpotifyProfile from "./SpotifyProfile"
+import TopSongs from "./TopSongs"
+import PlaylistCard from "./PlaylistCard"
+import TrackItem from "./TrackItem"
+import Sidebar from "./Sidebar/Sidebar"
+
 
 const Home = ({ setAuth }) => {
   const [profile, setProfile] = useState(null);
@@ -141,103 +147,35 @@ const Home = ({ setAuth }) => {
   return (
     <div className="home-wrapper">
       <div className="spotify-profile">
-        {!profile ? (
-          <div>
-            <p>You are not logged in with Spotify.</p>
-            <button
-              onClick={redirectToAuthCodeFlow}
-              style={{
-                marginTop: '1rem',
-                backgroundColor: '#1DB954',
-                color: 'white',
-                padding: '10px 20px',
-                border: 'none',
-                borderRadius: '30px',
-                fontSize: '16px',
-                cursor: 'pointer'
-              }}
-            >
-              Login with Spotify
-            </button>
-          </div>
-        ) : (
-          <div>
-            <h2>Welcome, {profile.display_name}!</h2>
-            <div style={{ marginTop: '15px' }}>
-              <a href={profile.external_urls?.spotify} target="_blank" rel="noreferrer">
-                <img
-                  src={profile.images?.[0]?.url || 'https://via.placeholder.com/150?text=Profile'}
-                  alt="Spotify Profile"
-                  width="150"
-                  height="150"
-                  style={{ borderRadius: '50%', objectFit: 'cover' }}
-                />
-              </a>
-            </div>
-          </div>
-        )}
+
+        <Sidebar 
+          profile={profile} 
+          onLogin={redirectToAuthCodeFlow} 
+        />
+{/* 
+        <SpotifyProfile 
+          profile={profile} 
+          onLogin={redirectToAuthCodeFlow} 
+        /> */}
+        
       </div>
 
       <div className="main-content">
         <>
           <div className="social-stats" style={{ marginBottom: '30px' }}>
-            <div className="top-friends" style={{
-              background: 'black',
-              borderRadius: '15px',
-              padding: '15px',
-              color: 'white',
-              marginBottom: '20px'
-            }}>
-              <h2> TOP 3 Journaled songs</h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {getTopSongs().map((song, idx) => (
-                  <div
-                    key={idx}
-                    onClick={() => window.open(song.link, '_blank')}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '15px',
-                      backgroundColor: '#222',
-                      padding: '10px 15px',
-                      borderRadius: '8px',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {song.image && (
-                      <img
-                        src={song.image}
-                        alt={song.title}
-                        style={{ width: '50px', height: '50px', borderRadius: '6px' }}
-                      />
-                    )}
-                    <div style={{ color: 'white' }}>
-                      <div style={{ fontWeight: 'bold' }}>{song.title}</div>
-                      <div style={{ fontSize: '12px', color: '#1DB954' }}>{song.entryCount} entries</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            
+          <TopSongs songs={getTopSongs()} />
+
           </div>
 
           {playlists.map((playlist, index) => (
-            <div
+            <PlaylistCard
               key={playlist.id}
-              className={`playlist-card ${selectedIndex === index ? 'selected' : ''}`}
-              onClick={() => handleSelectPlaylist(playlist, index)}
+              playlist={playlist}
+              isSelected={selectedIndex === index}
+              onSelect={() => handleSelectPlaylist(playlist, index)}
               onDoubleClick={() => window.open(playlist.link, '_blank')}
-              style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
-            >
-              {playlist.image && (
-                <img
-                  src={playlist.image}
-                  alt="Playlist Cover"
-                  style={{ width: '60px', height: '60px', borderRadius: '10px' }}
-                />
-              )}
-              <span>{playlist.title}</span>
-            </div>
+            />
           ))}
 
           {selectedIndex !== null && tracks.length > 0 && (
@@ -245,68 +183,13 @@ const Home = ({ setAuth }) => {
               <h3>Songs in "{playlists[selectedIndex].title}"</h3>
               <ul>
                 {tracks.map((track) => (
-                  <li key={track.id} style={{ marginBottom: '25px' }}>
-                    {track.link && (
-                      <iframe
-                        src={`https://open.spotify.com/embed/track/${track.link.split('/track/')[1]?.split('?')[0]}`}
-                        width="100%"
-                        height="80"
-                        frameBorder="0"
-                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                        loading="lazy"
-                        title={`Spotify player for ${track.id}`}
-                        style={{ borderRadius: '12px', marginTop: '8px' }}
-                      ></iframe>
-                    )}
-
-                    <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
-                      <input
-                        type="text"
-                        placeholder="Add a journal entry..."
-                        value={songFeedback[track.id]?.currentEntry || ''}
-                        onChange={(e) => handleEntryInputChange(track.id, e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') handlePostEntry(track.id);
-                        }}
-                        style={{
-                          width: '100%',
-                          maxWidth: '300px',
-                          padding: '6px',
-                          borderRadius: '4px',
-                          border: '1px solid #ccc'
-                        }}
-                      />
-                      <button
-                        onClick={() => handlePostEntry(track.id)}
-                        style={{
-                          padding: '6px 12px',
-                          border: 'none',
-                          borderRadius: '4px',
-                          backgroundColor: '#4a90e2',
-                          color: 'white',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        Write
-                      </button>
-                    </div>
-
-                    <ul style={{ paddingLeft: '20px' }}>
-                      {songFeedback[track.id].entries.map((entry, idx) => (
-                        <li key={idx} style={{ marginTop: '10px', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                          <img
-                            src={entry.profileImage}
-                            alt="Profile"
-                            style={{ width: '30px', height: '30px', borderRadius: '50%' }}
-                          />
-                          <div>
-                            <div style={{ fontSize: '14px' }}>{entry.text}</div>
-                            <div style={{ fontSize: '11px', color: '#666' }}>{entry.timestamp}</div>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
+                  <TrackItem
+                    key={track.id}
+                    track={track}
+                    entry={songFeedback[track.id]}
+                    onEntryChange={handleEntryInputChange}
+                    onPostEntry={handlePostEntry}
+                  />
                 ))}
               </ul>
             </div>
