@@ -1,7 +1,7 @@
 // Simplified Spotify Auth Service with fixed redirect URI
 
 const clientId = "8211a06954d64955bf6713697deef133";
-const redirectUri = "http://10.56.175.91:3000"; // Fixed redirect URI as requested
+const redirectUri = "http://127.0.0.1:3000/home";
 
 // PKCE Helper Functions
 function generateCodeVerifier(length) {

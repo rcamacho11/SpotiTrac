@@ -66,7 +66,7 @@
   text-align: center;
   font-size: 16px;
   font-weight: 500;
-  color: black;
+  color: rgb(21, 21, 20);
   text-decoration: none;
   display: flex;
   align-items: center;
@@ -76,7 +76,7 @@
 }
 
 .playlist-card.selected {
-  border: 2px solid black;
+  border: 2px solid rgb(0, 0, 0);
 }
 
 .playlist-card:hover {
