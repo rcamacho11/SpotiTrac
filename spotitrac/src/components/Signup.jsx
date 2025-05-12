@@ -1,6 +1,6 @@
-// components/Signup.jsx
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import spotitracVideo from './import/SpotiTrac.mp4'; // Import the video file
 import './Auth.css';
 
 const Signup = ({ setAuth }) => {
@@ -12,6 +12,7 @@ const Signup = ({ setAuth }) => {
   });
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
   const navigate = useNavigate();
 
   const { username, email, password, confirmPassword } = inputs;
@@ -22,24 +23,26 @@ const Signup = ({ setAuth }) => {
 
   const onSubmitForm = async (e) => {
     e.preventDefault();
+    setIsLoading(true);
+    setError('');
+    setSuccessMessage('');
     
     if (password !== confirmPassword) {
       setError('Passwords do not match');
+      setIsLoading(false);
       return;
     }
-    
-    setIsLoading(true);
     
     try {
       const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
       
+      // Try to register with the backend
       const response = await fetch(`${apiUrl}/auth/register`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
-        credentials: 'include',
         body: JSON.stringify({ username, email, password })
       });
       
@@ -49,28 +52,49 @@ const Signup = ({ setAuth }) => {
         throw new Error(data.message || 'Registration failed');
       }
       
-      // Success! Show success message and redirect to login
-      alert('Account created successfully! Please log in.');
-      navigate('/login');
+      // Set success message
+      setSuccessMessage('Account created successfully! Redirecting to login...');
+      
+      // Redirect to login page after 2 seconds
+      setTimeout(() => {
+        navigate('/login');
+      }, 2000);
       
     } catch (err) {
       console.error('Registration error:', err);
-      setError(err.message || 'Error creating account');
+      setError(err.message || 'Error creating account. Please try again.');
+      
+      // DEMO MODE: Always succeed in demo mode
+      if (process.env.REACT_APP_DEMO_MODE === 'true') {
+        console.log('Demo registration successful:', { username, email });
+        setSuccessMessage('Demo account created successfully! Redirecting to login...');
+        
+        // Redirect to login page after 2 seconds
+        setTimeout(() => {
+          navigate('/login');
+        }, 2000);
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Demo registration - redirects to login page
+  // Demo signup for testing
   const handleDemoSignup = () => {
+    setSuccessMessage('Demo account created successfully! Redirecting to login...');
     setTimeout(() => {
-      alert('Demo account created successfully! Please log in.');
       navigate('/login');
-    }, 1000);
+    }, 2000);
   };
 
   return (
     <div className="auth-container">
+      {/* Background Video */}
+      <video autoPlay muted loop className="video-background">
+        <source src={spotitracVideo} type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+      
       <div className="auth-card">
         <div className="auth-logo">
           <h1>SpotiTrac</h1>
@@ -80,6 +104,7 @@ const Signup = ({ setAuth }) => {
         <h2 className="auth-title">Create Account</h2>
         
         {error && <div className="auth-error">{error}</div>}
+        {successMessage && <div className="auth-success">{successMessage}</div>}
         
         <form onSubmit={onSubmitForm} className="auth-form">
           <div className="form-group">
@@ -92,7 +117,7 @@ const Signup = ({ setAuth }) => {
               value={username}
               onChange={onChange}
               required
-              disabled={isLoading}
+              disabled={isLoading || successMessage}
             />
           </div>
           
@@ -106,7 +131,7 @@ const Signup = ({ setAuth }) => {
               value={email}
               onChange={onChange}
               required
-              disabled={isLoading}
+              disabled={isLoading || successMessage}
             />
           </div>
           
@@ -120,7 +145,7 @@ const Signup = ({ setAuth }) => {
               value={password}
               onChange={onChange}
               required
-              disabled={isLoading}
+              disabled={isLoading || successMessage}
             />
           </div>
           
@@ -134,14 +159,14 @@ const Signup = ({ setAuth }) => {
               value={confirmPassword}
               onChange={onChange}
               required
-              disabled={isLoading}
+              disabled={isLoading || successMessage}
             />
           </div>
           
           <button 
             type="submit" 
             className="auth-button" 
-            disabled={isLoading}
+            disabled={isLoading || successMessage}
           >
             {isLoading ? 'Creating Account...' : 'Sign Up'}
           </button>
@@ -155,8 +180,9 @@ const Signup = ({ setAuth }) => {
         <button 
           onClick={handleDemoSignup} 
           className="demo-button"
+          disabled={isLoading || successMessage}
         >
-          Demo Signup (Skip Backend)
+          Demo Signup
         </button>
         
         <div className="auth-footer">

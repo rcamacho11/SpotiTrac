@@ -1,7 +1,7 @@
-// components/Login.jsx
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { redirectToAuthCodeFlow } from '../services/spotifyAuth';
+import spotitracVideo from './import/SpotiTrac.mp4'; // Import the video file
 import './Auth.css';
 
 const Login = ({ setAuth }) => {
@@ -68,6 +68,12 @@ const Login = ({ setAuth }) => {
 
   return (
     <div className="auth-container">
+      {/* Background Video */}
+      <video autoPlay muted loop className="video-background">
+        <source src={spotitracVideo} type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+      
       <div className="auth-card">
         <div className="auth-logo">
           <h1>SpotiTrac</h1>
@@ -132,7 +138,7 @@ const Login = ({ setAuth }) => {
           onClick={handleDemoLogin} 
           className="demo-button"
         >
-          Demo Login (Skip Backend)
+          Demo Login
         </button>
         
         <div className="auth-footer">
