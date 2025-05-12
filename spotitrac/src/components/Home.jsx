@@ -15,14 +15,6 @@ const Home = ({ setAuth }) => {
   const [tracks, setTracks] = useState([]);
   const [songFeedback, setSongFeedback] = useState({});
 
-  const topFriends = [
-    { username: 'user123', listens: 57, image: 'https://via.placeholder.com/50' },
-    { username: 'bananaluvr', listens: 23, image: 'https://via.placeholder.com/50' },
-    { username: 'rollingbun', listens: 15, image: 'https://via.placeholder.com/50' },
-    { username: 'firre01', listens: 7, image: 'https://via.placeholder.com/50' },
-    { username: 'juwelia', listens: 2, image: 'https://via.placeholder.com/50' },
-  ];
-
   useEffect(() => {
     async function handleAuth() {
       const params = new URLSearchParams(window.location.search);
@@ -51,15 +43,34 @@ const Home = ({ setAuth }) => {
   }, [setAuth]);
 
   const handleEntryInputChange = (trackId, value) => {
-  setSongFeedback(prev => ({
-    ...prev,
-    [trackId]: {
-      ...prev[trackId],
-      currentEntry: value
-    }
-  }));
-};
+    setSongFeedback(prev => ({
+      ...prev,
+      [trackId]: {
+        ...prev[trackId],
+        currentEntry: value
+      }
+    }));
+  };
 
+  const getTopSongs = () => {
+    const songCounts = [];
+
+    for (const trackId in songFeedback) {
+      const entryCount = songFeedback[trackId].entries?.length || 0;
+      if (entryCount > 0) {
+        const song = tracks.find(t => t.id === trackId);
+        if (song) {
+          songCounts.push({
+            trackId,
+            entryCount,
+            link: song.link
+          });
+        }
+      }
+    }
+
+    return songCounts.sort((a, b) => b.entryCount - a.entryCount).slice(0, 5);
+  };
 
   const handleFetchSpotifyPlaylists = async () => {
     const data = await fetchUserPlaylists();
@@ -101,31 +112,30 @@ const Home = ({ setAuth }) => {
     }
   };
 
-const handlePostEntry = (trackId) => {
-  const trimmed = songFeedback[trackId].currentEntry.trim();
-  if (!trimmed || !profile) return;
+  const handlePostEntry = (trackId) => {
+    const trimmed = songFeedback[trackId].currentEntry.trim();
+    if (!trimmed || !profile) return;
 
-  const now = new Date();
-  const timestamp = now.toLocaleString();
-  const newEntry = {
-    text: trimmed,
-    timestamp,
-    profileImage: profile.images?.[0]?.url || 'https://via.placeholder.com/50'
+    const now = new Date();
+    const timestamp = now.toLocaleString();
+    const newEntry = {
+      text: trimmed,
+      timestamp,
+      profileImage: profile.images?.[0]?.url || 'https://via.placeholder.com/50'
+    };
+
+    setSongFeedback(prev => ({
+      ...prev,
+      [trackId]: {
+        ...prev[trackId],
+        entries: [...prev[trackId].entries, newEntry],
+        currentEntry: ''
+      }
+    }));
   };
-
-  setSongFeedback(prev => ({
-    ...prev,
-    [trackId]: {
-      ...prev[trackId],
-      entries: [...prev[trackId].entries, newEntry],
-      currentEntry: ''
-    }
-  }));
-};
 
   return (
     <div className="home-wrapper">
-      {/* --- Spotify Profile --- */}
       <div className="spotify-profile">
         {!profile ? (
           <div>
@@ -165,130 +175,130 @@ const handlePostEntry = (trackId) => {
       </div>
 
       <div className="main-content">
-        {/* --- Top Friends --- */}
-        <div className="social-stats" style={{ marginBottom: '30px' }}>
-          <div className="top-friends" style={{
-            background: 'black',
-            borderRadius: '15px',
-            padding: '15px',
-            color: 'white',
-            marginBottom: '20px'
-          }}>
-            <h2>Top Friends</h2>
-       ``     <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-              {topFriends.map((friend, idx) => (
-                <div key={idx} style={{ textAlign: 'center' }}>
-                  <img
-                    src={friend.image}
-                    alt={friend.username}
-                    style={{ width: '50px', height: '50px', borderRadius: '50%' }}
-                  />
-                  <div style={{ fontSize: '12px' }}>{friend.username}</div>
-                  <div style={{ fontSize: '10px' }}>{friend.listens} Listens</div>
-                </div>
-              ))}
-              <div style={{ marginLeft: 'auto', fontSize: '12px', cursor: 'pointer' }}>
-                See All →
+        <>
+          <div className="social-stats" style={{ marginBottom: '30px' }}>
+            <div className="top-friends" style={{
+              background: 'black',
+              borderRadius: '15px',
+              padding: '15px',
+              color: 'white',
+              marginBottom: '20px'
+            }}>
+              <h2>Top Songs with Journal Entries</h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {getTopSongs().map((song, idx) => (
+                  <div
+                    key={idx}
+                    onClick={() => window.open(song.link, '_blank')}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      backgroundColor: '#222',
+                      padding: '10px 15px',
+                      borderRadius: '8px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <span style={{ color: 'white' }}>Track {idx + 1}</span>
+                    <span style={{ color: '#1DB954', fontWeight: 'bold' }}>{song.entryCount} entries</span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
-        </div>
 
-        {/* --- Playlist Cards --- */}
-        {playlists.map((playlist, index) => (
-          <div
-            key={playlist.id}
-            className={`playlist-card ${selectedIndex === index ? 'selected' : ''}`}
-            onClick={() => handleSelectPlaylist(playlist, index)}
-            onDoubleClick={() => window.open(playlist.link, '_blank')}
-            style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
-          >
-            {playlist.image && (
-              <img
-                src={playlist.image}
-                alt="Playlist Cover"
-                style={{ width: '60px', height: '60px', borderRadius: '10px' }}
-              />
-            )}
-            <span>{playlist.title}</span>
-          </div>
-        ))}
+          {playlists.map((playlist, index) => (
+            <div
+              key={playlist.id}
+              className={`playlist-card ${selectedIndex === index ? 'selected' : ''}`}
+              onClick={() => handleSelectPlaylist(playlist, index)}
+              onDoubleClick={() => window.open(playlist.link, '_blank')}
+              style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
+            >
+              {playlist.image && (
+                <img
+                  src={playlist.image}
+                  alt="Playlist Cover"
+                  style={{ width: '60px', height: '60px', borderRadius: '10px' }}
+                />
+              )}
+              <span>{playlist.title}</span>
+            </div>
+          ))}
 
-        {/* --- Tracks --- */}
-        {selectedIndex !== null && tracks.length > 0 && (
-          <div className="tracks-list">
-            <h3>Songs in "{playlists[selectedIndex].title}"</h3>
-            <ul>
-              {tracks.map((track) => (
-                <li key={track.id} style={{ marginBottom: '25px' }}>
-                  {track.link && (
-                    <iframe
-                      src={`https://open.spotify.com/embed/track/${track.link.split('/track/')[1]?.split('?')[0]}`}
-                      width="100%"
-                      height="80"
-                      frameBorder="0"
-                      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                      loading="lazy"
-                      title={`Spotify player for ${track.id}`}
-                      style={{ borderRadius: '12px', marginTop: '8px' }}
-                    ></iframe>
-                  )}
+          {selectedIndex !== null && tracks.length > 0 && (
+            <div className="tracks-list">
+              <h3>Songs in "{playlists[selectedIndex].title}"</h3>
+              <ul>
+                {tracks.map((track) => (
+                  <li key={track.id} style={{ marginBottom: '25px' }}>
+                    {track.link && (
+                      <iframe
+                        src={`https://open.spotify.com/embed/track/${track.link.split('/track/')[1]?.split('?')[0]}`}
+                        width="100%"
+                        height="80"
+                        frameBorder="0"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        loading="lazy"
+                        title={`Spotify player for ${track.id}`}
+                        style={{ borderRadius: '12px', marginTop: '8px' }}
+                      ></iframe>
+                    )}
 
-                  {/* --- Entry Box --- */}
-                  <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
-                    <input
-                      type="text"
-                      placeholder="Add a journal entry..."
-                      value={songFeedback[track.id]?.currentEntry || ''}
-                      onChange={(e) => handleEntryInputChange(track.id, e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') handlePostEntry(track.id);
-                      }}
-                      style={{
-                        width: '100%',
-                        maxWidth: '300px',
-                        padding: '6px',
-                        borderRadius: '4px',
-                        border: '1px solid #ccc'
-                      }}
-                    />
-                    <button
-                      onClick={() => handlePostEntry(track.id)}
-                      style={{
-                        padding: '6px 12px',
-                        border: 'none',
-                        borderRadius: '4px',
-                        backgroundColor: '#4a90e2',
-                        color: 'white',
-                        cursor: 'pointer'
-                      }}
-                    >
-                      Write
-                    </button>
-                  </div>
-
-                  {/* --- Entries List --- */}
-                <ul style={{ paddingLeft: '20px' }}>
-                  {songFeedback[track.id].entries.map((entry, idx) => (
-                    <li key={idx} style={{ marginTop: '10px', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                      <img
-                        src={entry.profileImage}
-                        alt="Profile"
-                        style={{ width: '30px', height: '30px', borderRadius: '50%' }}
+                    <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
+                      <input
+                        type="text"
+                        placeholder="Add a journal entry..."
+                        value={songFeedback[track.id]?.currentEntry || ''}
+                        onChange={(e) => handleEntryInputChange(track.id, e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handlePostEntry(track.id);
+                        }}
+                        style={{
+                          width: '100%',
+                          maxWidth: '300px',
+                          padding: '6px',
+                          borderRadius: '4px',
+                          border: '1px solid #ccc'
+                        }}
                       />
-                      <div>
-                        <div style={{ fontSize: '14px' }}>{entry.text}</div>
-                        <div style={{ fontSize: '11px', color: '#666' }}>{entry.timestamp}</div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                      <button
+                        onClick={() => handlePostEntry(track.id)}
+                        style={{
+                          padding: '6px 12px',
+                          border: 'none',
+                          borderRadius: '4px',
+                          backgroundColor: '#4a90e2',
+                          color: 'white',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        Write
+                      </button>
+                    </div>
 
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+                    <ul style={{ paddingLeft: '20px' }}>
+                      {songFeedback[track.id].entries.map((entry, idx) => (
+                        <li key={idx} style={{ marginTop: '10px', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                          <img
+                            src={entry.profileImage}
+                            alt="Profile"
+                            style={{ width: '30px', height: '30px', borderRadius: '50%' }}
+                          />
+                          <div>
+                            <div style={{ fontSize: '14px' }}>{entry.text}</div>
+                            <div style={{ fontSize: '11px', color: '#666' }}>{entry.timestamp}</div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
       </div>
     </div>
   );
