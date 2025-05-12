@@ -11,7 +11,7 @@ app = Flask(__name__)
 # Updated CORS configuration to include both localhost and 127.0.0.1
 CORS(app, 
      resources={r"/*": {
-         "origins": ["http://localhost:3000", "http://127.0.0.1:3000"],
+         "origins": ["http://localhost:3000", "http://127.0.0.1:3000","https://spoti-trac.vercel.app"],
          "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
          "allow_headers": ["Content-Type", "Authorization"],
          "supports_credentials": True
