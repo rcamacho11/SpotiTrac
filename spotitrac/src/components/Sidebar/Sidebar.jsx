@@ -50,6 +50,7 @@ const SpotifySidebar = ({ profile, onLogin, user, style, className = "" }) => {
             width="150"
             height="150"
             style={{ borderRadius: '50%', objectFit: 'cover' }}
+            className = "profile-picture"
           />
         </a>
         </div>

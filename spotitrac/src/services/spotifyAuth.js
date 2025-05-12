@@ -1,6 +1,8 @@
 const clientId = "8211a06954d64955bf6713697deef133";
 const redirectUri = "http://127.0.0.1:3000/home";
 
+const CODE_VERIFIER_KEY = "spotify_code_verifier"; // Using a consistent key name
+
 // PKCE Helper Functions
 function generateCodeVerifier(length) {
     let text = '';
@@ -22,27 +24,36 @@ async function generateCodeChallenge(codeVerifier) {
 
 // Auth Flow Functions
 export async function redirectToAuthCodeFlow() {
+
+    // Clear any existing verifier to start fresh
+    localStorage.removeItem(CODE_VERIFIER_KEY);
+    
     const verifier = generateCodeVerifier(128);
     const challenge = await generateCodeChallenge(verifier);
 
-    localStorage.setItem("verifier", verifier);
+    // localStorage.setItem("verifier", verifier);
+    localStorage.setItem(CODE_VERIFIER_KEY, verifier);
+    // For debugging
+    console.log("Generated verifier:", verifier);
+    console.log("Generated challenge:", challenge);
 
     const params = new URLSearchParams();
     params.append("client_id", clientId);
     params.append("response_type", "code");
     params.append("redirect_uri", redirectUri);
     params.append("scope", "user-read-private user-read-email playlist-read-private");
-    // params.append("scope", "user-read-private user-read-email playlist-read-private");
     params.append("code_challenge_method", "S256");
     params.append("code_challenge", challenge);
+    params.append("state", new Date().getTime().toString()); // Add state to prevent CSRF
 
     document.location = `https://accounts.spotify.com/authorize?${params.toString()}`;
 }
 
 export async function getAccessToken(code) {
-    const verifier = localStorage.getItem("verifier");
+    // const verifier = localStorage.getItem("verifier");
+    const verifier = localStorage.getItem(CODE_VERIFIER_KEY);
 
-     if (!verifier) {
+    if (!verifier) {
         console.error("No verifier found in localStorage");
         throw new Error("Authentication flow corrupted - missing verifier");
     }
@@ -55,6 +66,9 @@ export async function getAccessToken(code) {
     params.append("code_verifier", verifier);
 
     try {
+        // Log the request details for debugging
+        console.log("Token request body:", params.toString());
+
         const response = await fetch("https://accounts.spotify.com/api/token", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -64,6 +78,7 @@ export async function getAccessToken(code) {
         if (!response.ok) {
             //throw new Error(`HTTP error! status: ${response.status}`);
             const errorText = await response.text();
+            console.error("Token exchange error response:", errorText);
             throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
         }
 
@@ -78,6 +93,9 @@ export async function getAccessToken(code) {
             if (data.refresh_token) {
                 localStorage.setItem('refresh_token', data.refresh_token);
             }
+
+            // Clear the verifier after successful token exchange
+            localStorage.removeItem(CODE_VERIFIER_KEY);
         }
 
         return data;
@@ -108,6 +126,7 @@ export async function refreshAccessToken() {
         if (!response.ok) {
             // throw new Error(`HTTP error! status: ${response.status}`);
             const errorText = await response.text();
+            console.error("Token refresh error:", errorText);
             throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
         }
 
@@ -235,5 +254,27 @@ export function logout() {
     localStorage.removeItem('token_expiry');
     localStorage.removeItem('spotify_user_id');
     localStorage.removeItem('verifier');
+
+    localStorage.removeItem(CODE_VERIFIER_KEY);
+
     window.location.href = '/';
+}
+
+
+// Helper function to handle the auth callback
+export function handleAuthCallback() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('code');
+    const error = urlParams.get('error');
+    
+    if (error) {
+        console.error("Auth error:", error);
+        return { error };
+    }
+    
+    if (!code) {
+        return { error: "No code found in URL" };
+    }
+    
+    return { code };
 }

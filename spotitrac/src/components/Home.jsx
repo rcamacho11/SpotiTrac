@@ -164,7 +164,7 @@ const Home = ({ setAuth }) => {
         <>
           <div className="social-stats" style={{ marginBottom: '30px' }}>
             
-          <TopSongs songs={getTopSongs()} />
+          <TopSongs className="top-song" songs={getTopSongs()} />
 
           </div>
 

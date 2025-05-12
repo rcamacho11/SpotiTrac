@@ -1,9 +1,12 @@
 .sidebar-component{
     position: fixed;
-    
     display: inline-block;
     height: 100vh;
     width: 330px;
+    z-index: 100;
+
+    top: 130px;
+    left: 30px;
 }
 
 .sidebar-component .sidebar-container{

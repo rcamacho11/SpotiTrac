@@ -7,7 +7,9 @@ const TopSongs = ({ songs }) => {
       borderRadius: '15px',
       padding: '15px',
       color: 'white',
-      marginBottom: '20px'
+      marginBottom: '20px',
+      width: '800px',
+      height: 'auto',
     }}>
       <h2> TOP 3 Journaled songs</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -34,7 +36,7 @@ const TopSongs = ({ songs }) => {
             )}
             <div style={{ color: 'white' }}>
               <div style={{ fontWeight: 'bold' }}>{song.title}</div>
-              <div style={{ fontSize: '12px', color: '#1DB954' }}>{song.entryCount} entries</div>
+              <div style={{ fontSize: '12px', color: '#C132AE' }}>{song.entryCount} entries</div>
             </div>
           </div>
         ))}
