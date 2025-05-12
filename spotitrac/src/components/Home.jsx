@@ -13,7 +13,7 @@ const Home = ({ setAuth }) => {
   const [playlists, setPlaylists] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [tracks, setTracks] = useState([]);
-  const [songFeedback, setSongFeedback] = useState({});
+  const [songFeedback, setSongFeedback] = useState([]);
 
   useEffect(() => {
     async function handleAuth() {
@@ -63,13 +63,15 @@ const Home = ({ setAuth }) => {
           songCounts.push({
             trackId,
             entryCount,
-            link: song.link
+            link: song.link,
+            title: song.title,
+            image: song.image
           });
         }
       }
     }
 
-    return songCounts.sort((a, b) => b.entryCount - a.entryCount).slice(0, 5);
+    return songCounts.sort((a, b) => b.entryCount - a.entryCount).slice(0, 3);
   };
 
   const handleFetchSpotifyPlaylists = async () => {
@@ -95,7 +97,9 @@ const Home = ({ setAuth }) => {
       const formattedTracks = data.items.map((trackItem, idx) => {
         const id = `${playlist.id}-${idx}`;
         const link = trackItem.track.external_urls?.spotify || '';
-        return { id, link };
+        const title = trackItem.track.name;
+        const image = trackItem.track.album?.images?.[0]?.url || null;
+        return { id, link, title, image };
       });
       setTracks(formattedTracks);
 
@@ -184,7 +188,7 @@ const Home = ({ setAuth }) => {
               color: 'white',
               marginBottom: '20px'
             }}>
-              <h2>Top Songs with Journal Entries</h2>
+              <h2> TOP 3 Journaled songs</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {getTopSongs().map((song, idx) => (
                   <div
@@ -192,16 +196,25 @@ const Home = ({ setAuth }) => {
                     onClick={() => window.open(song.link, '_blank')}
                     style={{
                       display: 'flex',
-                      justifyContent: 'space-between',
                       alignItems: 'center',
+                      gap: '15px',
                       backgroundColor: '#222',
                       padding: '10px 15px',
                       borderRadius: '8px',
                       cursor: 'pointer'
                     }}
                   >
-                    <span style={{ color: 'white' }}>Track {idx + 1}</span>
-                    <span style={{ color: '#1DB954', fontWeight: 'bold' }}>{song.entryCount} entries</span>
+                    {song.image && (
+                      <img
+                        src={song.image}
+                        alt={song.title}
+                        style={{ width: '50px', height: '50px', borderRadius: '6px' }}
+                      />
+                    )}
+                    <div style={{ color: 'white' }}>
+                      <div style={{ fontWeight: 'bold' }}>{song.title}</div>
+                      <div style={{ fontSize: '12px', color: '#1DB954' }}>{song.entryCount} entries</div>
+                    </div>
                   </div>
                 ))}
               </div>
