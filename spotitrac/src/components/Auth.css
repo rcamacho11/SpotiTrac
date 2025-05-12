@@ -1,4 +1,4 @@
-/* Auth.css - Styling for authentication pages */
+/* Auth.css - Styling for authentication pages including Login and Signup */
 
 .auth-container {
   display: flex;
@@ -14,18 +14,19 @@
   max-width: 450px;
   background-color: white;
   border-radius: 8px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  padding: 35px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  padding: 40px;
+  text-align: center;
 }
 
 .auth-logo {
-  text-align: center;
-  margin-bottom: 25px;
+  margin-bottom: 30px;
 }
 
 .auth-logo h1 {
   color: #1DB954;
-  font-size: 28px;
+  font-size: 32px;
+  font-weight: 700;
   margin-bottom: 5px;
 }
 
@@ -35,7 +36,6 @@
 }
 
 .auth-title {
-  text-align: center;
   font-size: 24px;
   font-weight: 600;
   margin-bottom: 20px;
@@ -49,6 +49,16 @@
   border-radius: 4px;
   margin-bottom: 20px;
   font-size: 14px;
+  text-align: left;
+}
+
+.auth-success {
+  background-color: rgba(46, 204, 113, 0.1);
+  color: #2ecc71;
+  padding: 12px 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  font-size: 14px;
 }
 
 .auth-form {
@@ -57,6 +67,7 @@
 
 .form-group {
   margin-bottom: 20px;
+  text-align: left;
 }
 
 .form-group label {
@@ -72,18 +83,18 @@
   border: 1px solid #ddd;
   border-radius: 4px;
   font-size: 16px;
-  transition: border-color 0.3s ease;
+  transition: all 0.3s ease;
 }
 
 .form-group input:focus {
-  outline: none;
   border-color: #1DB954;
-  box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.1);
+  box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.2);
+  outline: none;
 }
 
 .auth-button {
   width: 100%;
-  padding: 12px;
+  padding: 14px;
   background-color: #1DB954;
   color: white;
   border: none;
@@ -91,7 +102,7 @@
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  transition: all 0.3s ease;
 }
 
 .auth-button:hover {
@@ -119,13 +130,13 @@
 
 .auth-separator span {
   padding: 0 10px;
-  color: #888;
+  color: #666;
   font-size: 14px;
 }
 
 .spotify-button {
   width: 100%;
-  padding: 12px;
+  padding: 14px;
   background-color: #1DB954;
   color: white;
   border: none;
@@ -133,7 +144,7 @@
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  transition: all 0.3s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -151,7 +162,7 @@
 
 .demo-button {
   width: 100%;
-  padding: 12px;
+  padding: 14px;
   background-color: #333;
   color: white;
   border: none;
@@ -159,7 +170,7 @@
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  transition: all 0.3s ease;
   margin-bottom: 20px;
 }
 
@@ -167,8 +178,13 @@
   background-color: #444;
 }
 
+.demo-button:disabled {
+  background-color: #666;
+  cursor: not-allowed;
+}
+
 .auth-footer {
-  text-align: center;
+  margin-top: 20px;
   color: #666;
   font-size: 14px;
 }
@@ -183,25 +199,68 @@
   text-decoration: underline;
 }
 
+/* For older styles */
+.auth-input {
+  width: 100%;
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 16px;
+  transition: all 0.3s ease;
+}
+
+.auth-input:focus {
+  border-color: #1DB954;
+  box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.2);
+  outline: none;
+}
+
+.error-message {
+  background-color: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
+  padding: 12px 15px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.auth-redirect {
+  margin-top: 20px;
+  color: #666;
+  font-size: 14px;
+}
+
+.auth-redirect a {
+  color: #1DB954;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-redirect a:hover {
+  text-decoration: underline;
+}
+
 /* Responsive adjustments */
 @media (max-width: 480px) {
   .auth-card {
-    padding: 25px 20px;
+    padding: 30px 20px;
   }
   
   .auth-logo h1 {
-    font-size: 24px;
+    font-size: 28px;
   }
   
   .auth-title {
-    font-size: 20px;
+    font-size: 22px;
   }
   
   .form-group input,
+  .auth-input,
   .auth-button,
   .spotify-button,
   .demo-button {
-    padding: 10px;
-    font-size: 14px;
+    padding: 12px;
+    font-size: 15px;
   }
 }
