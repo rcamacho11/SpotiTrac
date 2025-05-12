@@ -8,7 +8,7 @@ import os
 
 app = Flask(__name__)
 # Enable CORS for all routes to allow React frontend to connect
-CORS(app)
+CORS(app, supports_credentials=True)
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///music_app.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
