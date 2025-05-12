@@ -1,7 +1,7 @@
 // components/Login.jsx
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { redirectToAuthCodeFlow } from '../services/spotifyAuth'; // ⭐ Add this line
+import { Link, useNavigate } from 'react-router-dom';
+import { redirectToAuthCodeFlow } from '../services/spotifyAuth';
 import './Auth.css';
 
 const Login = ({ setAuth }) => {
@@ -10,6 +10,8 @@ const Login = ({ setAuth }) => {
     password: ''
   });
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
   const { email, password } = inputs;
 
@@ -19,85 +21,123 @@ const Login = ({ setAuth }) => {
 
   const onSubmitForm = async (e) => {
     e.preventDefault();
+    setError('');
+    setIsLoading(true);
 
     try {
-      // DEMO MODE: Skip API call and just simulate successful login
-      const response = await fetch('http://localhost:5000/auth/login', {
+      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      
+      const response = await fetch(`${apiUrl}/auth/login`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        credentials: 'include', // Important for CORS with cookies
         body: JSON.stringify({ email, password })
       });
 
-      const parseRes = await response.json();
-      if (parseRes.token) {
-        localStorage.setItem('token', parseRes.token);
-        setAuth(true);
-      } else {
-        setError(parseRes.message || 'Invalid credentials');
-        return;
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'Login failed');
       }
 
-      // DEMO MODE: Always succeed in demo mode
-      console.log('Demo login successful:', { email, password });
-      localStorage.setItem('token', 'fake-jwt-token');
-      setAuth(true);
+      if (data.token) {
+        localStorage.setItem('token', data.token);
+        setAuth(true);
+        navigate('/home');
+      } else {
+        throw new Error('No token received');
+      }
 
     } catch (err) {
-      setError('Invalid credentials');
-      console.error(err.message);
+      console.error('Login error:', err);
+      setError(err.message || 'Invalid credentials. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
+  };
+
+  // For demo purposes if backend isn't ready
+  const handleDemoLogin = () => {
+    localStorage.setItem('token', 'demo-jwt-token');
+    setAuth(true);
+    navigate('/home');
   };
 
   return (
     <div className="auth-container">
-      <h1 className="auth-title">Login</h1>
-      {error && <p className="error-message">{error}</p>}
-      
-      {/* === Your Existing Email/Password Form === */}
-      <form onSubmit={onSubmitForm} className="auth-form">
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          className="auth-input"
-          value={email}
-          onChange={onChange}
-          required
-        />
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          className="auth-input"
-          value={password}
-          onChange={onChange}
-          required
-        />
-        <button className="auth-button">Login</button>
-      </form>
-
-      <p className="auth-redirect">
-        Don't have an account? <Link to="/signup">Sign Up</Link>
-      </p>
-
-      {/* === Spotify Login Option === */}
-      <div className="spotify-login-section">
-        <p style={{ margin: '20px 0' }}>OR</p>
+      <div className="auth-card">
+        <div className="auth-logo">
+          <h1>SpotiTrac</h1>
+          <p>Your music journal</p>
+        </div>
+        
+        <h2 className="auth-title">Login</h2>
+        
+        {error && <div className="auth-error">{error}</div>}
+        
+        <form onSubmit={onSubmitForm} className="auth-form">
+          <div className="form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="Your email"
+              value={email}
+              onChange={onChange}
+              required
+              disabled={isLoading}
+            />
+          </div>
+          
+          <div className="form-group">
+            <label htmlFor="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Your password"
+              value={password}
+              onChange={onChange}
+              required
+              disabled={isLoading}
+            />
+          </div>
+          
+          <button 
+            type="submit" 
+            className="auth-button" 
+            disabled={isLoading}
+          >
+            {isLoading ? 'Logging in...' : 'Login'}
+          </button>
+        </form>
+        
+        <div className="auth-separator">
+          <span>OR</span>
+        </div>
+        
         <button
-          className="spotify-login-button"
           onClick={redirectToAuthCodeFlow}
-          style={{
-            backgroundColor: '#1DB954',
-            color: 'white',
-            border: 'none',
-            padding: '12px 24px',
-            fontSize: '16px',
-            borderRadius: '30px',
-            cursor: 'pointer'
-          }}
+          className="spotify-button"
         >
-          Login with Spotify
+          <i className="fab fa-spotify"></i> Continue with Spotify
         </button>
+        
+        {/* Demo login button - use this for testing */}
+        <button 
+          onClick={handleDemoLogin} 
+          className="demo-button"
+        >
+          Demo Login (Skip Backend)
+        </button>
+        
+        <div className="auth-footer">
+          <p>Don't have an account? <Link to="/signup">Sign Up</Link></p>
+        </div>
       </div>
     </div>
   );
