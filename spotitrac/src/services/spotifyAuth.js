@@ -1,5 +1,5 @@
 const clientId = "8211a06954d64955bf6713697deef133";
-const redirectUri = "https://spoti-trac.vercel.app/home";
+const redirectUri = "http://127.0.0.1:3000/home";
 
 const CODE_VERIFIER_KEY = "spotify_code_verifier"; // Using a consistent key name
 
