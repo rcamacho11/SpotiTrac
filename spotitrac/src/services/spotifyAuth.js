@@ -1,5 +1,5 @@
 const clientId = "8211a06954d64955bf6713697deef133";
-const redirectUri = "http://127.0.0.1:3000/home";
+const redirectUri = "https://spoti-trac.vercel.app/home";
 
 // PKCE Helper Functions
 function generateCodeVerifier(length) {
