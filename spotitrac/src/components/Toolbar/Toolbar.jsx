@@ -4,45 +4,10 @@ import { FaCog, FaUser, FaArrowRight } from 'react-icons/fa';
 import  ToolbarLogo  from '../import/ToolbarLogo.svg'
 import './Toolbar.css';
 
-const Toolbar = ({ isAuthPage, isAuthenticated }) => {
+const Toolbar = ({ isAuthPage, isAuthenticated, }) => {
   const navigate = useNavigate();
   const [activeDropdown, setActiveDropdown] = useState(null);
   const dropdownRef = useRef(null);
-
-  const [stats, setStats] = useState({
-    totalEntries: 0,
-    mostPopularSong: '',
-    totalPlaylists: 0
-  });
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      fetchUserStats();
-    }
-  }, [isAuthenticated]);
-
-  const fetchUserStats = async () => {
-    try {
-      // Replace with your actual API endpoints
-      const responses = await Promise.all([
-        fetch('/api/journal/entries/count'),
-        fetch('/api/playlists/most-popular'),
-        fetch('/api/playlists/count')
-      ]);
-      
-      const [entriesCount, popularSong, playlistsCount] = await Promise.all(
-        responses.map(res => res.json())
-      );
-
-      setStats({
-        totalEntries: entriesCount.total || 0,
-        mostPopularSong: popularSong.name  || 0,
-        totalPlaylists: playlistsCount.total || 0,
-      });
-    } catch (error) {
-      console.error('Error fetching stats:', error);
-    }
-  };
 
   const toggleDropdown = (dropdownName) => {
     setActiveDropdown(activeDropdown === dropdownName ? null : dropdownName);
@@ -81,24 +46,6 @@ const Toolbar = ({ isAuthPage, isAuthenticated }) => {
 
         {!isAuthPage && (
           <div className="navbar-right">
-
-        {/* Stats Display - Add this section */}
-          <div className="stats-container">
-            <div className="stat-item">
-              <span className="stat-number">{stats.totalEntries}</span>
-              <span className="stat-label">Entries</span>
-            </div>
-            <div className="stat-item">
-              <span className="stat-number">{stats.totalPlaylists}</span>
-              <span className="stat-label">Playlists</span>
-            </div>
-            {stats.mostPopularSong && (
-              <div className="stat-item">
-                <span className="stat-label">Top:</span>
-                <span className="stat-playlist">{stats.mostPopularSong}</span>
-              </div>
-            )}
-          </div>
 
             {/* Settings Dropdown */}
             <div className="dropdown">

@@ -54,7 +54,7 @@
     position: absolute;
     transform: rotate(-90deg);
     transform-origin: left center;
-    top: 153px;
+    top: 120px;
     left: 267px;
 }
 
@@ -66,11 +66,11 @@
 
     position: absolute;
     transform: translate(-50%, -50%);
-    top: 251px;
+    top: 275px;
     left: 137px;
 }
-
-.sidebar-component .num-followers{
+/* 
+.sidebar-component .num-entries{
     color: black;
     font-family: "Inter-Black", Helvetica;
     font-size: 45px;
@@ -80,9 +80,9 @@
     transform: translate(-100%, -100%);
     top: 595px;
     left: 175px;
-}
+} */
 
-.sidebar-component .num-following{
+.sidebar-component .num-entries{
     color: #D9D9D9;
     -webkit-text-stroke: 2px black;
     font-family: "Inter-Black", Helvetica;
@@ -91,21 +91,21 @@
 
     position: absolute;
     transform: translate(-100%, -100%);
-    top: 634px;
-    left: 175px;
+    top: 680px;
+    left: 150px;
 }
 
-.sidebar-component .top-playlist{
+.sidebar-component .top-song{
     color: black;
     font-family: "Inter-Black", Helvetica;
     font-size: 24px;
     font-weight: 500;
 
     position: absolute;
-    top: 721px;
-    left: 13px;
+    top: 746px;
+    left: 40px;
 }
-
+/* 
 .sidebar-component .num-listens{
     color: black;
     font-family: "Inter-Black", Helvetica;
@@ -116,4 +116,4 @@
     transform: translate(-100%, -100%);
     top: 750px;
     left: 234px;
-}
+} */
