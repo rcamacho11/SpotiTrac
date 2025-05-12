@@ -1,10 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaCog, FaUser, FaArrowRight } from 'react-icons/fa';
 import  ToolbarLogo  from '../import/ToolbarLogo.svg'
 import './Toolbar.css';
 
-const Toolbar = ({ isAuthPage, isAuthenticated }) => {
+const Toolbar = ({ isAuthPage, isAuthenticated, }) => {
   const navigate = useNavigate();
   const [activeDropdown, setActiveDropdown] = useState(null);
   const dropdownRef = useRef(null);
@@ -46,6 +46,7 @@ const Toolbar = ({ isAuthPage, isAuthenticated }) => {
 
         {!isAuthPage && (
           <div className="navbar-right">
+
             {/* Settings Dropdown */}
             <div className="dropdown">
               <div 

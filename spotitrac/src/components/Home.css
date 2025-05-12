@@ -51,6 +51,7 @@
 
 .main-content {
   position: relative;
+  margin-top: 100px;
   flex-grow: 1;
   padding: 40px;
   display: flex;
@@ -110,4 +111,8 @@
 .playlist-card img,
 .tracks-list img {
   flex-shrink: 0;
+}
+
+.tracks-list li:hover {
+  background-color: transparent !important;
 }

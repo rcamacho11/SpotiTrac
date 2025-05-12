@@ -27,6 +27,12 @@ const Home = ({ setAuth }) => {
   const [error, setError] = useState(null);
   const [topTracks, setTopTracks] = useState([]);
 
+  const [statsData, setStatsData] = useState({
+    totalPlaylists: 0,
+    totalEntries: 0,
+    topSong: null
+  });
+
   useEffect(() => {
     async function handleAuth() {
       const params = new URLSearchParams(window.location.search);
@@ -110,6 +116,35 @@ const Home = ({ setAuth }) => {
       return [];
     }
   };
+
+  useEffect(() => {
+    // Calculate total entries and find top song
+    let totalEntries = 0;
+    let maxEntries = 0;
+    let topSong = null;
+
+    Object.keys(songFeedback).forEach(trackId => {
+      const entriesCount = songFeedback[trackId]?.entries?.length || 0;
+      totalEntries += entriesCount;
+      
+      if (entriesCount > maxEntries) {
+        maxEntries = entriesCount;
+        const track = tracks.find(t => t.id === trackId);
+        if (track) {
+          topSong = {
+            ...track,
+            entryCount: entriesCount
+          };
+        }
+      }
+    });
+
+    setStatsData({
+      totalPlaylists: playlists.length,
+      totalEntries,
+      topSong
+    });
+  }, [playlists, songFeedback, tracks]);
 
   const handleEntryInputChange = (trackId, value) => {
     setSongFeedback(prev => ({
@@ -327,6 +362,9 @@ const Home = ({ setAuth }) => {
       <div className="spotify-profile">
         <Sidebar 
           profile={profile} 
+          totalPlaylists={statsData.totalPlaylists}
+          totalEntries={statsData.totalEntries}
+          topSong={statsData.topSong}
           onLogin={redirectToAuthCodeFlow} 
         />
 {/* 
