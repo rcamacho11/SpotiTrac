@@ -80,10 +80,9 @@ const Toolbar = ({ isAuthPage, isAuthenticated, profile}) => {
                 <div className="dropdown-content">
                   <div
                     className="dropdown-item"
-                    onClick={() => handleNavigation('/profile')}
                   >
-                    <a href={profile.external_urls?.spotify} target="_blank" rel="noreferrer"></a>
-                    Profile
+                    <a href={profile.external_urls?.spotify} target="_blank" rel="noreferrer" className = "profile-dropdown">Profile</a>
+                    
                   </div>
                   <div className="dropdown-item" onClick={handleLogout}>
                     Logout

@@ -8,6 +8,7 @@ import Profile from './components/Profile';
 import Settings from './components/Settings';
 import SharePlaylist from './components/SharePlaylist';
 import Toolbar from './components/Toolbar/Toolbar';
+import { fetchSpotifyProfile } from './services/spotifyAuth';
 import './App.css';
 
 function AppWrapper() {
@@ -39,17 +40,14 @@ function App() {
     } catch (error) {
       console.error("Failed to fetch profile:", error);
       
-    } finally {
-      
-    }
+    } 
   };
 
-  // Fetch profile when authentication state changes
   useEffect(() => {
     if (isAuthenticated) {
       fetchProfile();
     } else {
-      setProfile(null); // Clear profile when logged out
+      setProfile(null); 
     }
   }, [isAuthenticated]);
 

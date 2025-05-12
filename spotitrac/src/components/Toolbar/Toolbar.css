@@ -104,3 +104,8 @@
   background-color: #f5f5f5;
   border-radius: 6px;
 }
+
+.profile-dropdown{
+  text-decoration: none;
+  color: inherit;
+}
