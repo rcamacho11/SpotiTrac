@@ -1,0 +1,17 @@
+{
+  "files": {
+    "main.css": "/static/css/main.10bafd53.css",
+    "main.js": "/static/js/main.3450d87a.js",
+    "static/js/453.aeab793c.chunk.js": "/static/js/453.aeab793c.chunk.js",
+    "static/media/Sidebar.svg": "/static/media/Sidebar.31d167b18089dccb8cc3.svg",
+    "static/media/ToolbarLogo.svg": "/static/media/ToolbarLogo.49f31d77970e12308c934d96644abd93.svg",
+    "index.html": "/index.html",
+    "main.10bafd53.css.map": "/static/css/main.10bafd53.css.map",
+    "main.3450d87a.js.map": "/static/js/main.3450d87a.js.map",
+    "453.aeab793c.chunk.js.map": "/static/js/453.aeab793c.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.10bafd53.css",
+    "static/js/main.3450d87a.js"
+  ]
+}
