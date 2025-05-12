@@ -44,6 +44,9 @@ const Home = ({ setAuth }) => {
 
           const profileData = await fetchSpotifyProfile(token);
           setProfile(profileData);
+
+          setProfile(profileData); //app level
+
           await handleFetchSpotifyPlaylists();
         } else {
           const token = localStorage.getItem("access_token");
@@ -51,6 +54,9 @@ const Home = ({ setAuth }) => {
             setAuth(true);
             const profileData = await fetchSpotifyProfile();
             setProfile(profileData);
+
+            setProfile(profileData); //app level
+
             await handleFetchSpotifyPlaylists();
           }
         }

@@ -1,5 +1,5 @@
 // // App.jsx - Main Application Component
-import React, { useState } from 'react';
+import React, { useState, useEffect} from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Login from './components/Login';
 import Signup from './components/Signup';
@@ -26,9 +26,39 @@ function App() {
   const location = useLocation();
   const isAuthPage = location.pathname === '/login' || location.pathname === '/signup';
 
+  const [profile, setProfile] = useState(null);
+  
+  // Independent profile fetching function
+  const fetchProfile = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (token) {
+        const profileData = await fetchSpotifyProfile(token);
+        setProfile(profileData);
+      }
+    } catch (error) {
+      console.error("Failed to fetch profile:", error);
+      
+    } finally {
+      
+    }
+  };
+
+  // Fetch profile when authentication state changes
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchProfile();
+    } else {
+      setProfile(null); // Clear profile when logged out
+    }
+  }, [isAuthenticated]);
+
   return (
     <div className="app-container">
-      <Toolbar isAuthPage={isAuthPage} isAuthenticated={isAuthenticated} />
+      <Toolbar isAuthPage={isAuthPage} 
+        isAuthenticated={isAuthenticated} 
+        profile={profile}  
+      />
       
       <Routes>
         <Route

@@ -4,7 +4,7 @@ import { FaCog, FaUser, FaArrowRight } from 'react-icons/fa';
 import  ToolbarLogo  from '../import/ToolbarLogo.svg'
 import './Toolbar.css';
 
-const Toolbar = ({ isAuthPage, isAuthenticated, }) => {
+const Toolbar = ({ isAuthPage, isAuthenticated, profile}) => {
   const navigate = useNavigate();
   const [activeDropdown, setActiveDropdown] = useState(null);
   const dropdownRef = useRef(null);
@@ -82,6 +82,7 @@ const Toolbar = ({ isAuthPage, isAuthenticated, }) => {
                     className="dropdown-item"
                     onClick={() => handleNavigation('/profile')}
                   >
+                    <a href={profile.external_urls?.spotify} target="_blank" rel="noreferrer"></a>
                     Profile
                   </div>
                   <div className="dropdown-item" onClick={handleLogout}>
