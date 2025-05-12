@@ -15,14 +15,16 @@ const Home = ({ setAuth }) => {
   const [tracks, setTracks] = useState([]);
   const [songFeedback, setSongFeedback] = useState({});
 
+  // Sample data for top friends
   const topFriends = [
-    { username: 'user123', listens: 57, image: 'https://via.placeholder.com/50' },
-    { username: 'bananaluvr', listens: 23, image: 'https://via.placeholder.com/50' },
-    { username: 'rollingbun', listens: 15, image: 'https://via.placeholder.com/50' },
-    { username: 'firre01', listens: 7, image: 'https://via.placeholder.com/50' },
-    { username: 'juwelia', listens: 2, image: 'https://via.placeholder.com/50' },
+    { username: 'user123', listens: 57, image: 'https://placehold.co/50x50' },
+    { username: 'bananaluvr', listens: 23, image: 'https://placehold.co/50x50' },
+    { username: 'rollingbun', listens: 15, image: 'https://placehold.co/50x50' },
+    { username: 'firre01', listens: 7, image: 'https://placehold.co/50x50' },
+    { username: 'juwelia', listens: 2, image: 'https://placehold.co/50x50' },
   ];
 
+  // Handle Spotify authentication on component mount
   useEffect(() => {
     async function handleAuth() {
       const params = new URLSearchParams(window.location.search);
@@ -48,6 +50,7 @@ const Home = ({ setAuth }) => {
     handleAuth();
   }, [setAuth]);
 
+  // Fetch user's Spotify playlists
   const handleFetchSpotifyPlaylists = async () => {
     const data = await fetchUserPlaylists();
     if (data?.items?.length > 0) {
@@ -66,6 +69,40 @@ const Home = ({ setAuth }) => {
     }
   };
 
+  // Refresh Spotify access token when it expires
+  const refreshAccessToken = async () => {
+    const refreshToken = localStorage.getItem("refresh_token");
+    if (!refreshToken) {
+      console.error("No refresh token found.");
+      return null;
+    }
+    try {
+      const response = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: "your-client-id", // Replace with your Spotify client ID
+          grant_type: "refresh_token",
+          refresh_token: refreshToken,
+        }),
+      });
+      const data = await response.json();
+      if (response.ok) {
+        localStorage.setItem("access_token", data.access_token);
+        if (data.refresh_token) {
+          localStorage.setItem("refresh_token", data.refresh_token);
+        }
+        return data.access_token;
+      }
+      console.error("Token refresh failed:", data);
+      return null;
+    } catch (error) {
+      console.error("Error refreshing token:", error);
+      return null;
+    }
+  };
+
+  // Handle playlist selection and fetch tracks
   const handleSelectPlaylist = async (playlist, index) => {
     setSelectedIndex(index);
     const data = await fetchPlaylistTracks(playlist.id);
@@ -82,7 +119,7 @@ const Home = ({ setAuth }) => {
         };
       });
 
-      const token = localStorage.getItem('token');
+      let token = localStorage.getItem('token');
       if (!token) {
         console.error('No JWT token found. Please log in.');
         setTracks(formattedTracks);
@@ -98,47 +135,66 @@ const Home = ({ setAuth }) => {
         duration: track.duration
       }));
 
-      const response = await fetch('http://localhost:5000/sync_and_get_feedback', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ tracks: tracksToSend })
-      });
+      try {
+        let response = await fetch('http://localhost:5000/sync_and_get_feedback', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ tracks: tracksToSend })
+        });
 
-      if (!response.ok) {
-        console.error('Failed to sync and get feedback:', response.statusText);
-        setTracks(formattedTracks);
-        setSongFeedback({});
-        return;
+        if (response.status === 401) {
+          token = await refreshAccessToken();
+          if (token) {
+            response = await fetch('http://localhost:5000/sync_and_get_feedback', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+              },
+              body: JSON.stringify({ tracks: tracksToSend })
+            });
+          }
+        }
+
+        if (!response.ok) {
+          console.error('Failed to sync and get feedback:', response.statusText);
+          setTracks(formattedTracks);
+          setSongFeedback({});
+          return;
+        }
+
+        const feedbackData = await response.json();
+        const tracksWithLocalId = formattedTracks.map(track => {
+          const feedback = feedbackData.find(f => f.spotify_id === track.spotify_id);
+          return { ...track, local_id: feedback ? feedback.local_id : null };
+        });
+        setTracks(tracksWithLocalId);
+
+        const feedbackInit = {};
+        feedbackData.forEach(item => {
+          feedbackInit[item.spotify_id] = {
+            like: item.user_liked,
+            likes: item.likes,
+            comments: item.comments.map(comment => ({ text: comment.content, replies: [] })),
+            currentComment: '',
+            replyInputs: {},
+            showReplyBoxes: {}
+          };
+        });
+        setSongFeedback(feedbackInit);
+      } catch (error) {
+        console.error('Error in handleSelectPlaylist:', error);
       }
-
-      const feedbackData = await response.json();
-      const tracksWithLocalId = formattedTracks.map(track => {
-        const feedback = feedbackData.find(f => f.spotify_id === track.spotify_id);
-        return { ...track, local_id: feedback ? feedback.local_id : null };
-      });
-      setTracks(tracksWithLocalId);
-
-      const feedbackInit = {};
-      feedbackData.forEach(item => {
-        feedbackInit[item.spotify_id] = {
-          like: item.user_liked,
-          likes: item.likes,
-          comments: item.comments.map(comment => ({ text: comment.content, replies: [] })),
-          currentComment: '',
-          replyInputs: {},
-          showReplyBoxes: {}
-        };
-      });
-      setSongFeedback(feedbackInit);
     } else {
       setTracks([]);
       setSongFeedback({});
     }
   };
 
+  // Handle liking a track
   const handleLike = async (spotifyId) => {
     const track = tracks.find(t => t.spotify_id === spotifyId);
     if (!track || !track.local_id) {
@@ -173,6 +229,7 @@ const Home = ({ setAuth }) => {
     }));
   };
 
+  // Handle posting a comment
   const handlePostComment = async (spotifyId) => {
     const track = tracks.find(t => t.spotify_id === spotifyId);
     if (!track || !track.local_id) {
@@ -209,6 +266,7 @@ const Home = ({ setAuth }) => {
     }));
   };
 
+  // Handle comment input changes
   const handleCommentInputChange = (spotifyId, value) => {
     setSongFeedback(prev => ({
       ...prev,
@@ -244,7 +302,7 @@ const Home = ({ setAuth }) => {
             <div style={{ marginTop: '15px' }}>
               <a href={profile.external_urls?.spotify} target="_blank" rel="noreferrer" title="Go to your Spotify profile">
                 <img
-                  src={profile.images && profile.images.length > 0 ? profile.images[0].url : 'https://via.placeholder.com/150?text=Profile'}
+                  src={profile.images && profile.images.length > 0 ? profile.images[0].url : 'https://placehold.co/150x150'}
                   alt="Spotify Profile"
                   width="150"
                   height="150"
