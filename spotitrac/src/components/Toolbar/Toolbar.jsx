@@ -1,115 +1,100 @@
-import React, { useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FaCog, FaUser, FaArrowRight } from 'react-icons/fa';
-import  ToolbarLogo  from '../import/ToolbarLogo.svg'
+// The toolbar on every signed-in screen: logo (home), settings, profile and share, each opening
+// a menu that hangs below the bar (Figma: Toolbar, menu = none / settings / profile / share).
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import ToolbarLogo from '../import/ToolbarLogo.svg';
+import Icon from '../ui/Icon';
+import { Avatar } from '../ui/Bullet';
 import './Toolbar.css';
 
-const Toolbar = ({ isAuthPage, isAuthenticated }) => {
+const MENUS = {
+  settings: [
+    { label: 'Settings', icon: 'settings', to: '/settings' },
+    { label: 'Preferences', icon: 'music', to: '/settings#journal' },
+  ],
+  profile: [
+    { label: 'Profile', icon: 'user', to: '/profile' },
+    { label: 'Log out', icon: 'logout', action: 'logout', danger: true },
+  ],
+  share: [{ label: 'Share playlist', icon: 'share', to: '/share-playlist' }],
+};
+
+const Toolbar = ({ riderName, riderImage, onLogout }) => {
   const navigate = useNavigate();
-  const [activeDropdown, setActiveDropdown] = useState(null);
-  const dropdownRef = useRef(null);
+  const [open, setOpen] = useState(null);
+  const barRef = useRef(null);
 
-  const toggleDropdown = (dropdownName) => {
-    setActiveDropdown(activeDropdown === dropdownName ? null : dropdownName);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointer = (e) => {
+      if (barRef.current && !barRef.current.contains(e.target)) setOpen(null);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(null);
+    };
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const choose = (item) => {
+    setOpen(null);
+    if (item.action === 'logout') onLogout();
+    else navigate(item.to);
   };
 
-  const handleNavigation = (path) => {
-    navigate(path);
-    setActiveDropdown(null);
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    window.location.href = '/login'; // Full redirect to clear state
-  };
-
-  // Close dropdown when clicking outside
-  const handleClickOutside = (event) => {
-    if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-      setActiveDropdown(null);
-    }
-  };
-
-  if (!isAuthenticated) return null;
+  const trigger = (name, label, content, extraClass = '') => (
+    <div className="toolbar__menu-wrap">
+      <button
+        type="button"
+        className={`toolbar__btn ${extraClass} ${open === name ? 'is-open' : ''}`}
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open === name}
+        onClick={() => setOpen(open === name ? null : name)}
+      >
+        {content}
+      </button>
+      {open === name && (
+        <div className="toolbar__menu" role="menu" aria-label={label}>
+          {MENUS[name].map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              role="menuitem"
+              className={`toolbar__menu-item ${item.danger ? 'is-danger' : ''}`}
+              onClick={() => choose(item)}
+            >
+              <Icon name={item.icon} size={18} />
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 
   return (
-    <>
-      <div className="top-stripe"></div>
-      <nav className="navbar" ref={dropdownRef}>
-        <div
-          className="navbar-left"
-          style={{ cursor: 'pointer' }}
-          onClick={() => handleNavigation('/home')}
-        >
-            <img src ={ToolbarLogo} style={{ width: '400px', height: 'auto' }}/>
+    <header className="toolbar" ref={barRef}>
+      <nav className="toolbar__inner" aria-label="Main">
+        <Link to="/home" className="toolbar__logo" aria-label="SpotiTrac home">
+          <img src={ToolbarLogo} alt="SpotiTrac" />
+        </Link>
+        <div className="toolbar__actions">
+          {trigger('settings', 'Settings menu', <Icon name="settings" size={18} />)}
+          {trigger(
+            'profile',
+            'Profile menu',
+            <Avatar name={riderName} image={riderImage} size={32} />,
+            'toolbar__btn--avatar',
+          )}
+          {trigger('share', 'Share menu', <Icon name="share" size={16} />)}
         </div>
-
-        {!isAuthPage && (
-          <div className="navbar-right">
-            {/* Settings Dropdown */}
-            <div className="dropdown">
-              <div 
-                className="icon-circle"
-                onClick={() => toggleDropdown('settings')}
-              >
-                <FaCog className="icon" />
-              </div>
-              {activeDropdown === 'settings' && (
-                <div className="dropdown-content">
-                  <div
-                    className="dropdown-item"
-                    onClick={() => handleNavigation('/settings')}
-                  >
-                    Settings
-                  </div>
-                  <div className="dropdown-item">Preferences</div>
-                </div>
-              )}
-            </div>
-
-            {/* Profile Dropdown */}
-            <div className="dropdown">
-              <div 
-                className="icon-circle"
-                onClick={() => toggleDropdown('profile')}
-              >
-                <FaUser className="icon" />
-              </div>
-              {activeDropdown === 'profile' && (
-                <div className="dropdown-content">
-                  <div
-                    className="dropdown-item"
-                    onClick={() => handleNavigation('/profile')}
-                  >
-                    Profile
-                  </div>
-                  <div className="dropdown-item" onClick={handleLogout}>
-                    Logout
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Share Playlist Dropdown */}
-            <div className="dropdown">
-              <div onClick={() => toggleDropdown('share')}>
-                <FaArrowRight className="icon arrow-white" />
-              </div>
-              {activeDropdown === 'share' && (
-                <div className="dropdown-content">
-                  <div
-                    className="dropdown-item"
-                    onClick={() => handleNavigation('/share-playlist')}
-                  >
-                    Share Playlist
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
       </nav>
-    </>
+    </header>
   );
 };
 

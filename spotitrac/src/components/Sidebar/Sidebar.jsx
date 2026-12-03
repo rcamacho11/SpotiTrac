@@ -1,62 +1,75 @@
+// The rider card (Figma: Sidebar): who you are, your numbers and your top playlist,
+// drawn as a MetroCard.
 import React from 'react';
-import "./Sidebar.css";
+import { Link } from 'react-router-dom';
+import LogoInk from '../import/LogoInk.svg';
+import { Avatar, Bullet, Cover } from '../ui/Bullet';
+import Icon from '../ui/Icon';
+import { pluralize } from '../../lib/format';
+import './Sidebar.css';
 
-const SpotifySidebar = ({ profile, onLogin, user, style, className = "" }) => {
-  // Default values for user props
-//   const {
-//     profilePicture = profile?.images?.[0]?.url || 'https://random.dog/3a085a78-900e-4206-a864-74c31d4d696b.jpg',
-//     name = profile?.display_name || "Spotify User",
-//     numPlaylists = 0,
-//     numFollowers = 0,
-//     numFollowing = 0,
-//     topPlaylist = "Not available",
-//     numListens = 0
-//   } = user || {};
-
-  if (!profile) {
-    return (
-            <div className = "not-logged">
-                <p >You are not logged in with Spotify.</p>
-
-                <button
-                onClick={onLogin}
-                className="spotify-login-button"
-                style={{
-                    marginTop: '1rem',
-                    backgroundColor: '#1DB954',
-                    color: 'white',
-                    padding: '10px 20px',
-                    border: 'none',
-                    borderRadius: '30px',
-                    fontSize: '16px',
-                    cursor: 'pointer'
-                }}
-                >
-                Login with Spotify
-                </button>
-
-            </div>
-    );
-  }
-
+export function MagStripe() {
   return (
-    <div className={`sidebar-component ${className}`} style={style}>
-      <div className="sidebar-container">
-        <div className="sidebar-img">
-          <a href={profile.external_urls?.spotify} target="_blank" rel="noreferrer">
-          <img
-            src={profile.images?.[0]?.url || 'https://via.placeholder.com/150?text=Profile'}
-            alt="Spotify Profile"
-            width="150"
-            height="150"
-            style={{ borderRadius: '50%', objectFit: 'cover' }}
-            className = "profile-picture"
-          />
-        </a>
-        </div>
-      </div>
+    <div className="mag-stripe" aria-hidden="true">
+      <div className="mag-stripe__bar" />
+      <div className="mag-stripe__chevrons">{'<<<<<<<<'}</div>
     </div>
   );
-};
+}
 
-export default SpotifySidebar;
+const RiderCard = ({ rider, stats, topPlaylist }) => (
+  <aside className="rider-card" aria-label="Rider card">
+    <div className="rider-card__head">
+      <Link to="/profile" className="rider-card__logo" aria-label="Your profile">
+        <img src={LogoInk} alt="" />
+        <Icon name="arrow-right" size={16} />
+      </Link>
+      <div className="rider-card__stripes" />
+      <Avatar name={rider.name} image={rider.image} size={64} className="rider-card__avatar" />
+    </div>
+
+    <div className="rider-card__body">
+      <div>
+        <h2 className="t-h3 rider-card__name">{rider.name}</h2>
+        {rider.since && <p className="t-micro">Riding since {rider.since}</p>}
+      </div>
+
+      <dl className="rider-card__stats">
+        <Stat letter="L" line="line-blue" label="Playlists" value={stats.playlists} />
+        <Stat letter="T" line="line-purple" label="Journal entries" value={stats.entries} />
+        <Stat letter="S" line="line-orange" label="Songs journaled" value={stats.songs} />
+      </dl>
+
+      <div className="rider-card__top">
+        <p className="t-overline">Top playlist</p>
+        {topPlaylist ? (
+          <Link to={`/playlists/${topPlaylist.id}`} className="rider-card__top-row">
+            <Cover name={topPlaylist.title} id={topPlaylist.id} size={34} />
+            <span>
+              <span className="rider-card__top-name">{topPlaylist.title}</span>
+              <span className="t-micro">{pluralize(topPlaylist.entries, 'journal entry', 'journal entries')}</span>
+            </span>
+          </Link>
+        ) : (
+          <p className="t-micro">Write your first entry to get a top playlist.</p>
+        )}
+      </div>
+
+      <MagStripe />
+    </div>
+  </aside>
+);
+
+function Stat({ letter, line, label, value }) {
+  return (
+    <div className="rider-card__stat">
+      <dt>
+        <Bullet letter={letter} line={line} size={22} />
+        <span>{label}</span>
+      </dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+export default RiderCard;

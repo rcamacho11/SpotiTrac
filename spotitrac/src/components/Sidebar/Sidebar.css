@@ -1,119 +1,74 @@
-.sidebar-component{
-    position: fixed;
-    display: inline-block;
-    height: 100vh;
-    width: 330px;
-    z-index: 100;
-
-    top: 130px;
-    left: 30px;
+.rider-card {
+  position: sticky;
+  top: calc(var(--toolbar-h) + 40px);
+  width: var(--sidebar-w);
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
 }
 
-.sidebar-component .sidebar-container{
-    position: relative;
-    display: flex;
-    height: 800px;
-    width: 330px;
-    
+.rider-card__head {
+  position: relative;
+  height: 100px;
+  background: var(--metro-yellow);
 }
-
-.sidebar-component .sidebar-img{
-    background-image: url(../import/Sidebar.svg);
-    background-size: 100% 100%;
-    
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-
-    height: auto; 
-    width: 340px; 
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-}   
-
-.sidebar-component .profile-picture{
-    position: absolute;
-    width: 170px;
-    height: 170px;     
-    border-radius: 50%;
-    object-fit: cover;
-    top: 25px;
-    left: 80px;
+.rider-card__logo {
+  position: absolute;
+  left: 24px;
+  top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
 }
-
-.sidebar-component .username{
-    color: black;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 30px;
-    font-weight: 900;
-    
-    position: absolute;
-    transform: rotate(-90deg);
-    transform-origin: left center;
-    top: 153px;
-    left: 267px;
+.rider-card__logo img { height: 20px; }
+/* The MetroCard's blue and orange lines. */
+.rider-card__stripes {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  background: linear-gradient(var(--line-blue) 0 50%, var(--line-orange) 50% 100%);
 }
-
-.sidebar-component .num-playlists{
-    color: black;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 30px;
-    font-weight: 900;
-
-    position: absolute;
-    transform: translate(-50%, -50%);
-    top: 251px;
-    left: 137px;
+.rider-card__avatar {
+  position: absolute;
+  left: 24px;
+  bottom: -32px;
+  box-shadow: 0 0 0 4px var(--white);
 }
+.rider-card__avatar.bullet { font-size: 40px; }
 
-.sidebar-component .num-followers{
-    color: black;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 45px;
-    font-weight: 900;
-
-    position: absolute;
-    transform: translate(-100%, -100%);
-    top: 595px;
-    left: 175px;
+.rider-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 44px 24px 28px;
 }
+.rider-card__name { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -0.3px; overflow-wrap: anywhere; }
 
-.sidebar-component .num-following{
-    color: #D9D9D9;
-    -webkit-text-stroke: 2px black;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 45px;
-    font-weight: 900;
-
-    position: absolute;
-    transform: translate(-100%, -100%);
-    top: 634px;
-    left: 175px;
+.rider-card__stats {
+  margin: 0;
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 2px dashed var(--rule);
+  border-bottom: 2px dashed var(--rule);
 }
+.rider-card__stat { display: flex; align-items: center; justify-content: space-between; }
+.rider-card__stat dt { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--concrete); }
+.rider-card__stat dt .bullet { font-size: 13px; }
+.rider-card__stat dd { margin: 0; font-size: 18px; font-weight: 700; }
 
-.sidebar-component .top-playlist{
-    color: black;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 24px;
-    font-weight: 500;
+.rider-card__top { display: flex; flex-direction: column; gap: 12px; }
+.rider-card__top-row { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.rider-card__top-row > span { display: flex; flex-direction: column; }
+.rider-card__top-row:hover .rider-card__top-name { text-decoration: underline; }
+.rider-card__top-name { font-weight: 600; font-size: 15px; line-height: 22px; }
 
-    position: absolute;
-    top: 721px;
-    left: 13px;
-}
-
-.sidebar-component .num-listens{
-    color: black;
-    font-family: "Inter-Black", Helvetica;
-    font-size: 24px;
-    font-weight: 900;
-
-    position: absolute;
-    transform: translate(-100%, -100%);
-    top: 750px;
-    left: 234px;
+@media (max-width: 960px) {
+  .rider-card { position: static; width: 100%; }
 }
