@@ -1,0 +1,77 @@
+.track-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 24px; }
+
+.track {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.track__player {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px 8px 8px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #191b22, #20232c);
+  color: var(--white);
+}
+.track__info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.track__title { font-weight: 600; font-size: 15px; line-height: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track__artist { font-size: 12px; line-height: 16px; color: var(--steel); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track__time { font-size: 12px; color: var(--steel); font-variant-numeric: tabular-nums; }
+.track__play {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.track__play:hover { transform: scale(1.06); }
+.track__spotify { display: grid; color: var(--spotify); --icon-cut: #1d1f27; }
+
+.track__embed { width: 100%; border: 0; border-radius: var(--radius-md); }
+
+.track__entries { list-style: none; margin: 0; padding: 0 0 0 4px; display: flex; flex-direction: column; gap: 16px; }
+.entry { position: relative; display: flex; gap: 14px; }
+.entry__stop {
+  position: relative;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  margin-top: 5px;
+  border: 2.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--white);
+}
+/* The line that joins the stops. */
+.entry__stop::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  width: 1.5px;
+  height: 26px;
+  transform: translateX(-50%);
+  background: var(--rule);
+}
+.entry__text { font-size: 14px; line-height: 20px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.entry__time { font-size: 11px; line-height: 16px; color: var(--concrete); }
+
+.track__empty { padding: 0 6px; font-size: 13px; color: var(--concrete); }
+
+.track__write { display: flex; gap: 10px; }
+.track__input { position: relative; flex: 1; }
+.track__input .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--steel); pointer-events: none; }
+.track__input .input { padding-left: 38px; }
+.track__error { margin-top: -6px; }

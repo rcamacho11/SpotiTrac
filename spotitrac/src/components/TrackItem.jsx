@@ -1,68 +1,108 @@
-import JournalEntry from "./JournalEntry"
+// A song on a playlist (Figma: Card/Song): the player row, its journal entries as stops on a line,
+// and the Write box.
+import React, { useState } from 'react';
+import { Cover } from './ui/Bullet';
+import Icon from './ui/Icon';
+import JournalEntry from './JournalEntry';
+import { formatDuration, lineFor, spotifyTrackId } from '../lib/format';
+import './TrackItem.css';
 
-const TrackItem = ({ 
+const TrackItem = ({ track, entries = [], onPostEntry }) => {
+  const [text, setText] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [playing, setPlaying] = useState(false);
+  const embedId = spotifyTrackId(track);
+  const inputId = `entry-${track.id}`;
 
-  track, 
-  entry, 
-  onEntryChange, 
-  onPostEntry 
-}) => {
+  const submit = async (e) => {
+    e.preventDefault();
+    const trimmed = text.trim();
+    if (!trimmed || saving) return;
+    setSaving(true);
+    setError('');
+    try {
+      await onPostEntry(track, trimmed);
+      setText('');
+    } catch (err) {
+      setError(err.message || 'Could not save this entry. Try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
-    <div className = "track-item-container">
-      <li key={track.id} style={{ marginBottom: '25px' }}>
-        {track.link && (
-          <iframe
-            src={`https://open.spotify.com/embed/track/${track.link.split('/track/')[1]?.split('?')[0]}`}
-            width="100%"
-            height="80"
-            frameBorder="0"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy"
-            title={`Spotify player for ${track.id}`}
-            style={{ borderRadius: '12px', marginTop: '8px' }}
-          ></iframe>
-        )}
-
-        <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
-          <input
-            type="text"
-            placeholder="Add a journal entry..."
-            value={entry?.currentEntry || ''}
-            onChange={(e) => onEntryChange(track.id, e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') onPostEntry(track.id);
-            }}
-            style={{
-              width: '100%',
-              maxWidth: '300px',
-              padding: '6px',
-              borderRadius: '4px',
-              border: '1px solid #ccc'
-            }}
-          />
-          <button
-            onClick={() => onPostEntry(track.id)}
-            style={{
-              padding: '6px 12px',
-              border: 'none',
-              borderRadius: '4px',
-              backgroundColor: '#4a90e2',
-              color: 'white',
-              cursor: 'pointer'
-            }}
-          >
-            Write
-          </button>
+    <li className="track" style={{ '--line': `var(--${lineFor(track.id)})` }}>
+      <div className="track__player">
+        <Cover name={track.title} id={track.id} size={44} />
+        <div className="track__info">
+          <span className="track__title">{track.title}</span>
+          <span className="track__artist">{track.artist}</span>
         </div>
+        {track.durationMs ? <span className="track__time">{formatDuration(track.durationMs)}</span> : null}
+        {embedId && (
+          <button
+            type="button"
+            className="track__play"
+            aria-label={playing ? `Close player for ${track.title}` : `Play ${track.title}`}
+            aria-expanded={playing}
+            onClick={() => setPlaying((p) => !p)}
+          >
+            <Icon name={playing ? 'close' : 'play'} size={16} />
+          </button>
+        )}
+        {track.link && (
+          <a className="track__spotify" href={track.link} target="_blank" rel="noreferrer" aria-label={`Open ${track.title} in Spotify`}>
+            <Icon name="spotify" size={22} />
+          </a>
+        )}
+      </div>
 
-        <ul style={{ paddingLeft: '20px' }}>
-          {entry?.entries?.map((journalEntry, idx) => (
-            <JournalEntry key={idx} entry={journalEntry} />
+      {playing && embedId && (
+        <iframe
+          className="track__embed"
+          src={`https://open.spotify.com/embed/track/${embedId}`}
+          height="80"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+          title={`Spotify player for ${track.title}`}
+        />
+      )}
+
+      {entries.length > 0 ? (
+        <ol className="track__entries" aria-label={`Journal entries for ${track.title}`}>
+          {entries.map((entry) => (
+            <JournalEntry key={entry.id} entry={entry} />
           ))}
-        </ul>
-      </li>
-    </div>
+        </ol>
+      ) : (
+        <p className="track__empty">No entries yet. Be the first stop on this line.</p>
+      )}
+
+      <form className="track__write" onSubmit={submit}>
+        <label htmlFor={inputId} className="visually-hidden">
+          Journal entry for {track.title}
+        </label>
+        <div className="track__input">
+          <Icon name="journal" size={16} />
+          <input
+            id={inputId}
+            type="text"
+            className="input"
+            placeholder="Write what this song means on this ride..."
+            value={text}
+            maxLength={2000}
+            onChange={(e) => setText(e.target.value)}
+            disabled={saving}
+            aria-invalid={error ? 'true' : undefined}
+          />
+        </div>
+        <button type="submit" className="btn btn--dark" disabled={saving || !text.trim()}>
+          {saving ? 'Saving' : 'Write'} <Icon name="arrow-right" size={16} />
+        </button>
+      </form>
+      {error && <p className="form-error track__error" role="alert">{error}</p>}
+    </li>
   );
 };
 

@@ -1,0 +1,34 @@
+.playlist-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 32px 28px 40px;
+  background: var(--ink);
+  color: var(--white);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+/* The line colour along the bottom of the sign. */
+.playlist-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: var(--line);
+}
+.playlist-hero__sign .cover { border-radius: 0; background: transparent; }
+.playlist-hero__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.playlist-hero__overline { color: var(--metro-yellow); }
+.playlist-hero__title { font-family: var(--font-text); font-weight: 900; overflow-wrap: anywhere; }
+.playlist-hero__meta { color: var(--steel); font-size: 14px; }
+.playlist-hero__open { align-self: flex-start; height: 32px; font-size: 14px; }
+
+.playlist-songs { display: flex; flex-direction: column; gap: 16px; }
+.playlist-songs__count { margin-left: 6px; font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--concrete); }
+
+@media (max-width: 720px) {
+  .playlist-hero { flex-wrap: wrap; }
+}
