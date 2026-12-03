@@ -1,0 +1,44 @@
+.share { display: grid; grid-template-columns: minmax(0, 620px) 520px; gap: 60px; align-items: start; justify-content: space-between; }
+.share__pick { display: flex; flex-direction: column; gap: 28px; }
+
+.ride-pass {
+  position: sticky;
+  top: calc(var(--toolbar-h) + 40px);
+  color: var(--white);
+  filter: drop-shadow(0 12px 32px rgba(20, 18, 13, 0.18));
+}
+.ride-pass__body,
+.ride-pass__stub {
+  position: relative;
+  background: var(--ink);
+  --r: 14px;
+  -webkit-mask: radial-gradient(circle var(--r) at 0 var(--y), transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--r) at 100% var(--y), transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle var(--r) at 0 var(--y), transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--r) at 100% var(--y), transparent 98%, #000) right / 51% 100% no-repeat;
+}
+.ride-pass__body { --y: 100%; padding: 36px 40px 32px; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; gap: 16px; }
+.ride-pass__stub { --y: 0; padding: 24px 40px 28px; border-radius: 0 0 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+.ride-pass__stub::before { content: ''; position: absolute; left: 22px; right: 22px; top: -1px; border-top: 2px dashed var(--steel); }
+.ride-pass__stub label { color: var(--steel); }
+.ride-pass__stub .input { color: var(--ink); }
+
+.ride-pass__top { display: flex; justify-content: space-between; }
+.ride-pass__top .t-micro { color: var(--steel); }
+.ride-pass__overline { color: var(--metro-yellow); }
+.ride-pass__cover.cover { border-radius: 0; background: transparent; margin: 8px 0; }
+.ride-pass__title { overflow-wrap: anywhere; }
+.ride-pass__meta { color: var(--steel); font-size: 14px; }
+.ride-pass__quote {
+  margin: 4px 0 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--line-blue);
+  font-size: 15px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  .share { grid-template-columns: 1fr; }
+  .ride-pass { position: static; max-width: 520px; }
+}

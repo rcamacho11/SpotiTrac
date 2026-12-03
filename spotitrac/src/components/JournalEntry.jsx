@@ -1,19 +1,17 @@
-const JournalEntry = ({ entry }) => {
+// One journal entry: a stop on the song's line, with its time.
+import React from 'react';
+import { formatEntryTime } from '../lib/format';
 
-  return (
-    
-    <li style={{ marginTop: '10px', display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-      <img
-        src={entry.profileImage}
-        alt="Profile"
-        style={{ width: '30px', height: '30px', borderRadius: '50%' }}
-      />
-      <div>
-        <div style={{ fontSize: '14px' }}>{entry.text}</div>
-        <div style={{ fontSize: '11px', color: '#666' }}>{entry.timestamp}</div>
-      </div>
-    </li>
-  );
-};
+const JournalEntry = ({ entry }) => (
+  <li className="entry">
+    <span className="entry__stop" aria-hidden="true" />
+    <div>
+      <p className="entry__text">{entry.text}</p>
+      <time className="entry__time" dateTime={entry.timestamp}>
+        {formatEntryTime(entry.timestamp)}
+      </time>
+    </div>
+  </li>
+);
 
 export default JournalEntry;
