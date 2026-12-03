@@ -1,411 +1,219 @@
-// Simplified Spotify Auth Service with fixed redirect URI
+// Spotify sign-in (Authorization Code with PKCE) and the Web API calls SpotiTrac makes.
+import { apiFetch, hasSession, logoutSession } from './api';
 
-const clientId = "8211a06954d64955bf6713697deef133";
-const redirectUri = "http://127.0.0.1:3000/home";
+const clientId = import.meta.env.REACT_APP_SPOTIFY_CLIENT_ID || '8211a06954d64955bf6713697deef133';
+const redirectUri = import.meta.env.REACT_APP_SPOTIFY_REDIRECT_URI || 'http://127.0.0.1:3000/home';
+const SCOPES = 'user-read-private user-read-email playlist-read-private';
 
-const CODE_VERIFIER_KEY = "spotify_code_verifier"; // Using a consistent key name
+export const CODE_VERIFIER_KEY = 'spotify_code_verifier';
+export const STATE_KEY = 'spotify_auth_state';
+const SPOTIFY_KEYS = ['access_token', 'refresh_token', 'token_expiry', 'spotify_user_id', CODE_VERIFIER_KEY, STATE_KEY, 'verifier'];
 
-// PKCE Helper Functions
-function generateCodeVerifier(length) {
-    let text = '';
-    const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
-    for (let i = 0; i < length; i++) {
-        text += possible.charAt(Math.floor(Math.random() * possible.length));
-    }
-    return text;
+// PKCE helpers
+const POSSIBLE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+
+export function generateCodeVerifier(length = 128) {
+  const bytes = new Uint8Array(length);
+  window.crypto.getRandomValues(bytes);
+  let text = '';
+  for (let i = 0; i < length; i += 1) text += POSSIBLE[bytes[i] % POSSIBLE.length];
+  return text;
+}
+
+export function base64UrlEncode(bytes) {
+  return btoa(String.fromCharCode(...new Uint8Array(bytes)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 }
 
 async function generateCodeChallenge(codeVerifier) {
-    const data = new TextEncoder().encode(codeVerifier);
-    const digest = await window.crypto.subtle.digest('SHA-256', data);
-    return btoa(String.fromCharCode.apply(null, [...new Uint8Array(digest)]))
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=+$/, '');
+  const data = new TextEncoder().encode(codeVerifier);
+  const digest = await window.crypto.subtle.digest('SHA-256', data);
+  return base64UrlEncode(digest);
 }
 
-// Auth Flow Functions
 export async function redirectToAuthCodeFlow() {
-<<<<<<< HEAD
+  const verifier = generateCodeVerifier(128);
+  const challenge = await generateCodeChallenge(verifier);
+  const state = generateCodeVerifier(16);
+  localStorage.setItem(CODE_VERIFIER_KEY, verifier);
+  localStorage.setItem(STATE_KEY, state);
 
-    // Clear any existing verifier to start fresh
-    localStorage.removeItem(CODE_VERIFIER_KEY);
-    
-    const verifier = generateCodeVerifier(128);
-    const challenge = await generateCodeChallenge(verifier);
-
-    // localStorage.setItem("verifier", verifier);
-    localStorage.setItem(CODE_VERIFIER_KEY, verifier);
-    // For debugging
-    console.log("Generated verifier:", verifier);
-    console.log("Generated challenge:", challenge);
-
-    const params = new URLSearchParams();
-    params.append("client_id", clientId);
-    params.append("response_type", "code");
-    params.append("redirect_uri", redirectUri);
-    params.append("scope", "user-read-private user-read-email playlist-read-private");
-    params.append("code_challenge_method", "S256");
-    params.append("code_challenge", challenge);
-    params.append("state", new Date().getTime().toString()); // Add state to prevent CSRF
-
-    document.location = `https://accounts.spotify.com/authorize?${params.toString()}`;
+  const params = new URLSearchParams({
+    client_id: clientId,
+    response_type: 'code',
+    redirect_uri: redirectUri,
+    scope: SCOPES,
+    code_challenge_method: 'S256',
+    code_challenge: challenge,
+    state,
+  });
+  window.location.assign(`https://accounts.spotify.com/authorize?${params}`);
 }
 
-export async function getAccessToken(code) {
-    // const verifier = localStorage.getItem("verifier");
-    const verifier = localStorage.getItem(CODE_VERIFIER_KEY);
+// React StrictMode runs effects twice in development. A code can only be exchanged once, so the
+// second caller gets the first caller's promise instead of a failed second exchange.
+const exchanges = new Map();
 
-    if (!verifier) {
-        console.error("No verifier found in localStorage");
-        throw new Error("Authentication flow corrupted - missing verifier");
-    }
-    
-    const params = new URLSearchParams();
-    params.append("client_id", clientId);
-    params.append("grant_type", "authorization_code");
-    params.append("code", code);
-    params.append("redirect_uri", redirectUri);
-    params.append("code_verifier", verifier);
-
-    try {
-        // Log the request details for debugging
-        console.log("Token request body:", params.toString());
-
-=======
-    try {
-        const verifier = generateCodeVerifier(128);
-        const challenge = await generateCodeChallenge(verifier);
-        
-        localStorage.setItem("verifier", verifier);
-        
-        const params = new URLSearchParams();
-        params.append("client_id", clientId);
-        params.append("response_type", "code");
-        params.append("redirect_uri", redirectUri);
-        params.append("scope", "user-read-private user-read-email playlist-read-private");
-        params.append("code_challenge_method", "S256");
-        params.append("code_challenge", challenge);
-        
-        window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
-    } catch (error) {
-        console.error("Error initiating Spotify auth flow:", error);
-        throw error;
-    }
+export function getAccessToken(code, state) {
+  if (!exchanges.has(code)) {
+    exchanges.set(code, exchangeCode(code, state));
+  }
+  return exchanges.get(code);
 }
 
-export async function getAccessToken(code) {
-    try {
-        const verifier = localStorage.getItem("verifier");
-        if (!verifier) {
-            console.error("No verifier found in localStorage");
-            throw new Error("Authentication flow corrupted - missing verifier");
-        }
-        
-        const params = new URLSearchParams();
-        params.append("client_id", clientId);
-        params.append("grant_type", "authorization_code");
-        params.append("code", code);
-        params.append("redirect_uri", redirectUri);
-        params.append("code_verifier", verifier);
-        
->>>>>>> 0a80a9d9adf9dde55260a68c9f1174553c83b78c
-        const response = await fetch("https://accounts.spotify.com/api/token", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: params
-        });
-        
-        if (!response.ok) {
-            const errorText = await response.text();
-<<<<<<< HEAD
-            console.error("Token exchange error response:", errorText);
-            throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
-=======
-            throw new Error(`Token request failed: ${response.status} - ${errorText}`);
->>>>>>> 0a80a9d9adf9dde55260a68c9f1174553c83b78c
-        }
-        
-        const data = await response.json();
-        
-        if (data.access_token) {
-<<<<<<< HEAD
-            localStorage.setItem('access_token', data.access_token);
-            const expiresIn = data.expires_in || 3600;
-            const expiryTime = new Date().getTime() + expiresIn * 1000;
-            localStorage.setItem('token_expiry', expiryTime.toString());
-            
-            if (data.refresh_token) {
-                localStorage.setItem('refresh_token', data.refresh_token);
-            }
+async function exchangeCode(code, state) {
+  const expectedState = localStorage.getItem(STATE_KEY);
+  if (expectedState && state !== expectedState) {
+    throw new Error('Spotify sign-in did not match this browser. Please try again.');
+  }
+  const verifier = localStorage.getItem(CODE_VERIFIER_KEY);
+  if (!verifier) {
+    throw new Error('Spotify sign-in expired. Please connect again.');
+  }
 
-            // Clear the verifier after successful token exchange
-            localStorage.removeItem(CODE_VERIFIER_KEY);
-=======
-            storeTokenData(data);
->>>>>>> 0a80a9d9adf9dde55260a68c9f1174553c83b78c
-        }
-        
-        return data.access_token || data;
-    } catch (error) {
-        console.error('Error getting access token:', error);
-        throw error;
-    }
+  const response = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: clientId,
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: redirectUri,
+      code_verifier: verifier,
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(`Spotify token request failed: ${response.status}`);
+  }
+  const data = await response.json();
+  if (!data.access_token) throw new Error('Spotify did not return an access token.');
+  storeTokenData(data);
+  localStorage.removeItem(CODE_VERIFIER_KEY);
+  localStorage.removeItem(STATE_KEY);
+  return data.access_token;
 }
 
 export async function refreshAccessToken() {
-    try {
-        const refreshToken = localStorage.getItem('refresh_token');
-        if (!refreshToken) {
-            throw new Error('No refresh token available');
-        }
-        
-        const params = new URLSearchParams();
-        params.append("client_id", clientId);
-        params.append("grant_type", "refresh_token");
-        params.append("refresh_token", refreshToken);
-        
-        const response = await fetch("https://accounts.spotify.com/api/token", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: params
-        });
-        
-        if (!response.ok) {
-            const errorText = await response.text();
-<<<<<<< HEAD
-            console.error("Token refresh error:", errorText);
-            throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
-=======
-            throw new Error(`Refresh token request failed: ${response.status} - ${errorText}`);
->>>>>>> 0a80a9d9adf9dde55260a68c9f1174553c83b78c
-        }
-        
-        const data = await response.json();
-        
-        if (data.access_token) {
-            storeTokenData(data);
-        }
-        
-        return data.access_token;
-    } catch (error) {
-        console.error('Error refreshing access token:', error);
-        clearTokenData();
-        throw error;
-    }
+  const refreshToken = localStorage.getItem('refresh_token');
+  if (!refreshToken) throw new Error('No refresh token available');
+
+  const response = await fetch('https://accounts.spotify.com/api/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: clientId, grant_type: 'refresh_token', refresh_token: refreshToken }),
+  });
+  if (!response.ok) {
+    clearSpotifyTokens();
+    throw new Error(`Spotify refresh failed: ${response.status}`);
+  }
+  const data = await response.json();
+  if (data.access_token) storeTokenData(data);
+  return data.access_token;
 }
 
-// Centralized function to store token data
 function storeTokenData(data) {
-    localStorage.setItem('access_token', data.access_token);
-    
-    // Calculate token expiry time
-    const expiresIn = data.expires_in || 3600;
-    const expiryTime = new Date().getTime() + expiresIn * 1000;
-    localStorage.setItem('token_expiry', expiryTime.toString());
-    
-    // Store refresh token if provided
-    if (data.refresh_token) {
-        localStorage.setItem('refresh_token', data.refresh_token);
-    }
+  localStorage.setItem('access_token', data.access_token);
+  const expiresIn = data.expires_in || 3600;
+  localStorage.setItem('token_expiry', String(Date.now() + expiresIn * 1000));
+  if (data.refresh_token) localStorage.setItem('refresh_token', data.refresh_token);
 }
 
-function clearTokenData() {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('token_expiry');
-    localStorage.removeItem('verifier');
+export function clearSpotifyTokens() {
+  SPOTIFY_KEYS.forEach((k) => localStorage.removeItem(k));
+}
+
+export function hasSpotifySession() {
+  return Boolean(localStorage.getItem('access_token') || localStorage.getItem('refresh_token'));
 }
 
 export function isTokenExpired() {
-    const expiryTime = localStorage.getItem('token_expiry');
-    if (!expiryTime) return true;
-    return new Date().getTime() > parseInt(expiryTime);
+  const expiry = Number(localStorage.getItem('token_expiry'));
+  // A minute of slack so a token does not expire mid-request.
+  return !expiry || Date.now() > expiry - 60 * 1000;
 }
 
 export async function getValidAccessToken() {
-    let token = localStorage.getItem('access_token');
-    
-    if (!token || isTokenExpired()) {
-        try {
-            token = await refreshAccessToken();
-        } catch (refreshError) {
-            console.error('Failed to refresh token:', refreshError);
-            clearTokenData();
-            throw new Error('Session expired. Please log in again.');
-        }
-    }
-    
-    return token;
+  const token = localStorage.getItem('access_token');
+  if (token && !isTokenExpired()) return token;
+  try {
+    return await refreshAccessToken();
+  } catch {
+    clearSpotifyTokens();
+    throw new Error('Your Spotify session expired. Please connect again.');
+  }
 }
 
-// API Functions
+async function spotifyGet(url, what) {
+  const token = await getValidAccessToken();
+  const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  if (!response.ok) {
+    if (response.status === 401) clearSpotifyTokens();
+    throw new Error(`${what} request failed: ${response.status}`);
+  }
+  return response.json();
+}
+
 export async function fetchSpotifyProfile() {
-    try {
-        const token = await getValidAccessToken();
-        const response = await fetch('https://api.spotify.com/v1/me', {
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        
-        if (!response.ok) {
-            if (response.status === 401) {
-                throw new Error('Unauthorized - token may have expired');
-            }
-            const errorText = await response.text();
-            throw new Error(`Profile request failed: ${response.status} - ${errorText}`);
-        }
-        
-        const data = await response.json();
-        if (data?.id) {
-            localStorage.setItem('spotify_user_id', data.id);
-            
-            // Optionally, you could link Spotify account with backend here
-            // await linkSpotifyWithBackend(data.id);
-        }
-        return data;
-    } catch (error) {
-        console.error('Error fetching profile:', error);
-        throw error;
-    }
+  const data = await spotifyGet('https://api.spotify.com/v1/me', 'Profile');
+  if (data?.id) localStorage.setItem('spotify_user_id', data.id);
+  return data;
 }
 
-export async function fetchUserPlaylists() {
-    try {
-        const token = await getValidAccessToken();
-        const response = await fetch('https://api.spotify.com/v1/me/playlists?limit=50', {
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        
-        if (!response.ok) {
-            if (response.status === 401) {
-                throw new Error('Unauthorized - token may have expired');
-            }
-            const errorText = await response.text();
-            throw new Error(`Playlists request failed: ${response.status} - ${errorText}`);
-        }
-        
-        return await response.json();
-    } catch (error) {
-        console.error('Error fetching playlists:', error);
-        throw error;
-    }
+export function fetchUserPlaylists() {
+  return spotifyGet('https://api.spotify.com/v1/me/playlists?limit=50', 'Playlists');
 }
 
-export async function fetchPlaylistTracks(playlistId) {
-    try {
-        const token = await getValidAccessToken();
-        const response = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}/tracks?limit=100`, {
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        
-        if (!response.ok) {
-            if (response.status === 401) {
-                throw new Error('Unauthorized - token may have expired');
-            }
-            const errorText = await response.text();
-            throw new Error(`Playlist tracks request failed: ${response.status} - ${errorText}`);
-        }
-        
-        return await response.json();
-    } catch (error) {
-        console.error('Error fetching playlist tracks:', error);
-        throw error;
-    }
+export function fetchPlaylist(playlistId) {
+  return spotifyGet(
+    `https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}?fields=id,name,images,external_urls,tracks.total,owner.display_name`,
+    'Playlist',
+  );
 }
 
-// Get track details by ID
-export async function getTrackDetails(trackId) {
-    try {
-        const token = await getValidAccessToken();
-        const response = await fetch(`https://api.spotify.com/v1/tracks/${trackId}`, {
-            headers: { Authorization: `Bearer ${token}` }
-        });
-        
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`Track details request failed: ${response.status} - ${errorText}`);
-        }
-        
-        const track = await response.json();
-        
-        return {
-            id: track.id,
-            name: track.name,
-            artist: track.artists.map(a => a.name).join(', '),
-            album: track.album?.name || "Unknown album",
-            duration: track.duration_ms,
-            imageUrl: track.album?.images?.[0]?.url || null,
-            external_url: track.external_urls?.spotify || null,
-            preview_url: track.preview_url
-        };
-    } catch (error) {
-        console.error('Error fetching track details:', error);
-        throw error;
-    }
+export function fetchPlaylistTracks(playlistId) {
+  return spotifyGet(
+    `https://api.spotify.com/v1/playlists/${encodeURIComponent(playlistId)}/tracks?limit=100`,
+    'Playlist tracks',
+  );
 }
 
-// Link Spotify ID with backend user account
+// Spotify playlist JSON -> what the screens use.
+export function toPlaylist(item) {
+  return {
+    id: item.id,
+    title: item.name,
+    link: item.external_urls?.spotify || '',
+    image: item.images?.[0]?.url || null,
+    trackCount: item.tracks?.total ?? 0,
+  };
+}
+
+// Spotify playlist-track items -> tracks. Local files and removed songs come back with
+// `track: null` or without an id; those are skipped.
+export function toTracks(items = []) {
+  return items
+    .map((it) => it?.track)
+    .filter((t) => t && t.id && t.type !== 'episode')
+    .map((t) => ({
+      id: t.id,
+      link: t.external_urls?.spotify || '',
+      title: t.name,
+      artist: (t.artists || []).map((a) => a.name).join(', '),
+      album: t.album?.name || '',
+      image: t.album?.images?.[0]?.url || null,
+      durationMs: t.duration_ms,
+    }));
+}
+
 export async function linkSpotifyWithBackend(spotifyId) {
-    const token = localStorage.getItem('token');
-    if (!token) return;
-    
-    const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:5000';
-    
-    try {
-        const response = await fetch(`${apiUrl}/auth/link-spotify`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            credentials: 'include',
-            body: JSON.stringify({ spotify_id: spotifyId })
-        });
-        
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || "Failed to link Spotify account");
-        }
-        
-        return await response.json();
-    } catch (error) {
-        console.error("Error linking Spotify account:", error);
-        throw error;
-    }
+  if (!hasSession()) return null;
+  return apiFetch('/auth/link-spotify', { method: 'POST', body: { spotify_id: spotifyId } }).catch(() => null);
 }
 
-// Logout Function
+// Ends both sessions: SpotiTrac's and Spotify's.
 export function logout() {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('token_expiry');
-    localStorage.removeItem('spotify_user_id');
-    localStorage.removeItem('verifier');
-<<<<<<< HEAD
-
-    localStorage.removeItem(CODE_VERIFIER_KEY);
-
-=======
-    localStorage.removeItem('token');
->>>>>>> 0a80a9d9adf9dde55260a68c9f1174553c83b78c
-    window.location.href = '/';
-}
-
-
-// Helper function to handle the auth callback
-export function handleAuthCallback() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const code = urlParams.get('code');
-    const error = urlParams.get('error');
-    
-    if (error) {
-        console.error("Auth error:", error);
-        return { error };
-    }
-    
-    if (!code) {
-        return { error: "No code found in URL" };
-    }
-    
-    return { code };
+  clearSpotifyTokens();
+  return logoutSession();
 }

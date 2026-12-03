@@ -1,120 +1,44 @@
-// Journal Service for handling journal entries with backend
+// Journal entries, stored by the backend against the logged-in SpotiTrac user.
+import { apiFetch } from './api';
 
-// Get the API URL based on environment
-const getApiUrl = () => {
-  return process.env.REACT_APP_API_URL || 'http://localhost:5000';
-};
+export async function addJournalEntry(entryData) {
+  const data = await apiFetch('/journal/entry', { method: 'POST', body: entryData });
+  return data.entry;
+}
 
-// Add a new journal entry
-export const addJournalEntry = async (entryData) => {
-  try {
-    const token = localStorage.getItem('token');
-    
-    if (!token) {
-      throw new Error('Not authenticated');
-    }
-    
-    // Enhanced debugging
-    console.log('Adding journal entry:', entryData);
-    console.log('API URL:', getApiUrl());
-    console.log('Token available:', !!token);
-    console.log('Token first 20 chars:', token.substring(0, 20) + '...');
-    console.log('Token format valid:', token.split('.').length === 3);
-    
-    const response = await fetch(`${getApiUrl()}/journal/entry`, {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      // Changed back to 'include' for credentials
-      credentials: 'include',
-      body: JSON.stringify(entryData)
-    });
-    
-    if (!response.ok) {
-      console.error('Server response:', response.status, response.statusText);
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || 'Failed to add journal entry');
-    }
-    
-    return await response.json();
-  } catch (error) {
-    console.error('Add journal entry error:', error);
-    throw error;
-  }
-};
+export async function getJournalEntriesForTrack(trackId) {
+  const data = await apiFetch(`/journal/entries/${encodeURIComponent(trackId)}`);
+  return data.entries || [];
+}
 
-// Get journal entries for a specific track
-export const getJournalEntriesForTrack = async (trackId) => {
-  try {
-    const token = localStorage.getItem('token');
-    
-    if (!token) {
-      throw new Error('Not authenticated');
-    }
-    
-    const response = await fetch(`${getApiUrl()}/journal/entries/${trackId}`, {
-      method: 'GET',
-      headers: { 
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      credentials: 'include'
-    });
-    
-    if (!response.ok) {
-      console.error('Server response:', response.status, response.statusText);
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || 'Failed to get journal entries');
-    }
-    
-    const data = await response.json();
-    return data.entries || [];
-  } catch (error) {
-    console.error('Get journal entries error:', error);
-    throw error;
-  }
-};
+// Entries for many tracks in one request, grouped by track id: { [trackId]: entry[] }.
+export async function getJournalEntriesForTracks(trackIds) {
+  const ids = [...new Set(trackIds.filter(Boolean))];
+  if (ids.length === 0) return {};
+  const query = new URLSearchParams({ track_ids: ids.join(',') });
+  const data = await apiFetch(`/journal/entries?${query}`);
+  const grouped = {};
+  ids.forEach((id) => { grouped[id] = []; });
+  (data.entries || []).forEach((entry) => {
+    (grouped[entry.track_id] = grouped[entry.track_id] || []).push(entry);
+  });
+  return grouped;
+}
 
-// Get top journaled tracks
-export const getTopJournaledTracks = async () => {
-  try {
-    const token = localStorage.getItem('token');
-    
-    if (!token) {
-      throw new Error('Not authenticated');
-    }
-    
-    const response = await fetch(`${getApiUrl()}/journal/top-tracks`, {
-      method: 'GET',
-      headers: { 
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      credentials: 'include'
-    });
-    
-    if (!response.ok) {
-      console.error('Server response:', response.status, response.statusText);
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || 'Failed to get top tracks');
-    }
-    
-    const data = await response.json();
-    return data.top_tracks || [];
-  } catch (error) {
-    console.error('Get top tracks error:', error);
-    throw error;
-  }
-};
-
-// Format track data from Spotify for storing in journal
-export const formatTrackData = (track) => {
+// Totals, counts per playlist, the most journaled songs and the latest entries.
+export async function getJournalSummary() {
+  const data = await apiFetch('/journal/summary');
   return {
-    track_id: track.id,
-    track_name: track.name || track.title,
-    track_artist: track.artist || '',
-    track_image: track.imageUrl || track.image || ''
+    totalEntries: data.total_entries || 0,
+    songsJournaled: data.songs_journaled || 0,
+    byPlaylist: data.by_playlist || {},
+    topTracks: data.top_tracks || [],
+    recent: data.recent || [],
+    streak: data.streak || 0,
   };
-};
+}
+
+export async function getTopJournaledTracks() {
+  const data = await apiFetch('/journal/top-tracks');
+  return data.top_tracks || [];
+}
