@@ -1,108 +1,90 @@
-// components/Signup.jsx
+// Sign up (Figma: Sign up). Spotify connects at the next stop, on Home.
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import './Auth.css';
+import { Link, useNavigate } from 'react-router-dom';
+import AuthLayout from './AuthLayout';
+import Icon from './ui/Icon';
+import { register } from '../services/api';
+
+export const MIN_PASSWORD = 8;
+
+export function validateSignup({ username, email, password, confirmPassword }) {
+  if (!username.trim()) return 'Pick a username.';
+  if (!/^\S+@\S+\.\S+$/.test(email.trim())) return 'Enter a valid email address.';
+  if (password.length < MIN_PASSWORD) return `Passwords need at least ${MIN_PASSWORD} characters.`;
+  if (password !== confirmPassword) return 'Passwords do not match.';
+  return '';
+}
 
 const Signup = ({ setAuth }) => {
-  const [inputs, setInputs] = useState({
-    username: '',
-    email: '',
-    password: '',
-    confirmPassword: ''
-  });
+  const [inputs, setInputs] = useState({ username: '', email: '', password: '', confirmPassword: '' });
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
 
-  const { username, email, password, confirmPassword } = inputs;
+  const onChange = (e) => setInputs({ ...inputs, [e.target.name]: e.target.value });
 
-  const onChange = (e) => {
-    setInputs({ ...inputs, [e.target.name]: e.target.value });
-  };
-
-  const onSubmitForm = async (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-    
-    try {
-      // DEMO MODE: Skip API call and just simulate successful registration
-      // When your backend is ready, uncomment this code
-      const response = await fetch('http://localhost:5000/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, email, password })
-      });
-      
-      const parseRes = await response.json();
-      if (parseRes.token) {
-        localStorage.setItem('token', parseRes.token);
-        setAuth(true);
-      } else {
-        setError(parseRes.message || 'Registration failed');
-        return;
-      }
+    const problem = validateSignup(inputs);
+    setError(problem);
+    if (problem) return;
 
-      
-      // DEMO MODE: Always succeed in demo mode
-      console.log('Demo registration successful:', { username, email });
-      localStorage.setItem('token', 'fake-jwt-token');
+    setIsLoading(true);
+    try {
+      await register(inputs.username.trim(), inputs.email.trim(), inputs.password);
       setAuth(true);
-      
+      navigate('/home');
     } catch (err) {
-      setError('Error creating account');
-      console.error(err.message);
+      setError(err.message || 'Could not create your account.');
+      setIsLoading(false);
     }
   };
+
+  const field = (name, label, type, placeholder, autoComplete) => (
+    <div className="field">
+      <label htmlFor={name} className="field__label t-overline">{label}</label>
+      <input
+        className="input"
+        id={name}
+        name={name}
+        type={type}
+        placeholder={placeholder}
+        autoComplete={autoComplete}
+        value={inputs[name]}
+        onChange={onChange}
+        required
+        disabled={isLoading}
+      />
+    </div>
+  );
 
   return (
-    <div className="auth-container">
-      <h1 className="auth-title">Sign Up</h1>
-      {error && <p className="error-message">{error}</p>}
-      <form onSubmit={onSubmitForm} className="auth-form">
-        <input
-          type="text"
-          name="username"
-          placeholder="Username"
-          className="auth-input"
-          value={username}
-          onChange={onChange}
-          required
-        />
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          className="auth-input"
-          value={email}
-          onChange={onChange}
-          required
-        />
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          className="auth-input"
-          value={password}
-          onChange={onChange}
-          required
-        />
-        <input
-          type="password"
-          name="confirmPassword"
-          placeholder="Confirm Password"
-          className="auth-input"
-          value={confirmPassword}
-          onChange={onChange}
-          required
-        />
-        <button className="auth-button">Sign Up</button>
+    <AuthLayout
+      headline="Get your ticket."
+      intro="One account for your journal. Spotify connects at the next stop."
+      title="Create your account"
+      stub={
+        <div className="auth-stub-row">
+          <span>Already riding?</span>
+          <Link to="/login">
+            Log in <Icon name="arrow-right" size={16} />
+          </Link>
+        </div>
+      }
+    >
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <form onSubmit={onSubmit} className="auth-form" noValidate>
+        {field('username', 'Username', 'text', 'trackrider', 'username')}
+        {field('email', 'Email', 'email', 'you@example.com', 'email')}
+        <div className="auth-form__row">
+          {field('password', 'Password', 'password', `${MIN_PASSWORD}+ characters`, 'new-password')}
+          {field('confirmPassword', 'Confirm', 'password', 'Once more', 'new-password')}
+        </div>
+        <button type="submit" className="btn btn--primary btn--block" disabled={isLoading}>
+          {isLoading ? 'Signing up…' : 'Sign up'} <Icon name="arrow-right" size={16} />
+        </button>
       </form>
-      <p className="auth-redirect">
-        Already have an account? <Link to="/login">Login</Link>
-      </p>
-    </div>
+    </AuthLayout>
   );
 };
 

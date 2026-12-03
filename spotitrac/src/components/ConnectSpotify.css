@@ -1,0 +1,80 @@
+/* Station signs: ink panels with a white hairline across the top. */
+.sign {
+  position: relative;
+  background: var(--ink);
+  color: var(--white);
+  box-shadow: var(--shadow-2);
+}
+.sign::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.connect { min-height: calc(100vh - var(--toolbar-h)); }
+.connect__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 120px 24px 200px;
+}
+
+.connect__sign {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  width: min(656px, 100%);
+  padding: 32px 40px;
+}
+.connect__title { flex: 1; font-size: 40px; line-height: 44px; letter-spacing: -0.5px; }
+.connect__spotify { color: var(--spotify); --icon-cut: var(--ink); display: grid; }
+.connect__spotify .icon { width: 72px; height: 72px; }
+.connect__arrow {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+}
+
+.connect__card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: min(640px, 100%);
+  padding: 36px 40px 32px;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+}
+.connect__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.connect__list li { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+.connect__list .bullet { font-size: 14px; }
+
+.connect__continue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 20px 28px;
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-out);
+}
+.connect__continue .t-sign { font-size: 26px; line-height: 32px; margin-right: 12px; }
+.connect__continue .bullet .icon { color: var(--white); }
+.connect__continue:hover:not(:disabled) { transform: translateY(-2px); }
+.connect__continue:disabled { opacity: 0.7; cursor: progress; }
+
+@media (max-width: 640px) {
+  .connect__inner { padding-top: 48px; }
+  .connect__sign { padding: 24px; gap: 16px; }
+  .connect__title { font-size: 28px; line-height: 32px; }
+  .connect__spotify, .connect__arrow { display: none; }
+}

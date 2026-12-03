@@ -1,207 +1,125 @@
-/* Auth.css - Styling for authentication pages */
-
-.auth-container {
+.auth { min-height: 100vh; }
+.auth__inner {
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  max-width: 1200px;
   min-height: 100vh;
-  background: linear-gradient(135deg, #1DB954 0%, #191414 100%);
-  padding: 20px;
+  margin: 0 auto;
+  padding: 64px 40px 200px;
 }
 
-.auth-card {
-  width: 100%;
-  max-width: 450px;
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  padding: 35px;
-}
+.auth__hero { max-width: 560px; color: var(--white); display: flex; flex-direction: column; gap: 12px; }
+.auth__overline { color: var(--metro-yellow); }
+.auth__headline { font-size: 56px; line-height: 60px; }
+.auth__intro { font-size: 18px; line-height: 28px; color: var(--steel); }
 
-.auth-logo {
-  text-align: center;
-  margin-bottom: 25px;
-}
-
-.auth-logo h1 {
-  color: #1DB954;
-  font-size: 28px;
-  margin-bottom: 5px;
-}
-
-.auth-logo p {
-  color: #666;
-  font-size: 16px;
-}
-
-.auth-title {
-  text-align: center;
-  font-size: 24px;
-  font-weight: 600;
-  margin-bottom: 20px;
-  color: #191414;
-}
-
-.auth-error {
-  background-color: rgba(231, 76, 60, 0.1);
-  color: #e74c3c;
-  padding: 12px 15px;
-  border-radius: 4px;
-  margin-bottom: 20px;
+.auth__stops { list-style: none; margin: 36px 0 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+.auth__stops li {
+  position: relative;
+  padding-left: 28px;
   font-size: 14px;
+  line-height: 20px;
+  color: var(--steel);
 }
-
-.auth-form {
-  margin-bottom: 20px;
-}
-
-.form-group {
-  margin-bottom: 20px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 500;
-  color: #333;
-}
-
-.form-group input {
-  width: 100%;
-  padding: 12px 15px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 16px;
-  transition: border-color 0.3s ease;
-}
-
-.form-group input:focus {
-  outline: none;
-  border-color: #1DB954;
-  box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.1);
-}
-
-.auth-button {
-  width: 100%;
-  padding: 12px;
-  background-color: #1DB954;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.auth-button:hover {
-  background-color: #19a449;
-}
-
-.auth-button:disabled {
-  background-color: #91e3b0;
-  cursor: not-allowed;
-}
-
-.auth-separator {
-  display: flex;
-  align-items: center;
-  text-align: center;
-  margin: 25px 0;
-}
-
-.auth-separator::before,
-.auth-separator::after {
+.auth__stops li::before {
   content: '';
-  flex: 1;
-  border-bottom: 1px solid #ddd;
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--steel);
+  box-sizing: border-box;
 }
-
-.auth-separator span {
-  padding: 0 10px;
-  color: #888;
-  font-size: 14px;
+.auth__stops li + li::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: -20px;
+  width: 2px;
+  height: 20px;
+  background: var(--concrete);
 }
+.auth__stops li.is-current { color: var(--white); font-weight: 600; }
+.auth__stops li.is-current::before { border: 0; background: var(--metro-yellow); }
 
-.spotify-button {
-  width: 100%;
-  padding: 12px;
-  background-color: #1DB954;
-  color: white;
-  border: none;
-  border-radius: 30px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+/* ---------- The ticket ---------- */
+.ticket {
+  position: relative;
+  width: 440px;
+  max-width: 100%;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(20, 18, 13, 0.06)) drop-shadow(0 12px 32px rgba(20, 18, 13, 0.25));
+}
+.ticket__body,
+.ticket__stub {
+  position: relative;
+  background: var(--white);
+  /* Half-circle notches where the body and stub meet. */
+  -webkit-mask: radial-gradient(circle var(--r) at 0 var(--y), transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--r) at 100% var(--y), transparent 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle var(--r) at 0 var(--y), transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--r) at 100% var(--y), transparent 98%, #000) right / 51% 100% no-repeat;
+  --r: 14px;
+}
+.ticket__body {
+  --y: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 36px 40px 32px;
+  border-radius: 20px 20px 0 0;
+}
+.ticket__stub {
+  --y: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 40px 28px;
+  border-radius: 0 0 20px 20px;
+}
+/* The perforation. */
+.ticket__stub::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: -1px;
+  border-top: 2px dashed var(--rule);
+}
+.ticket__logo { height: 20px; width: auto; align-self: flex-start; }
+.ticket__title { margin-bottom: 2px; }
+
+.auth-form { display: flex; flex-direction: column; gap: 16px; }
+.auth-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.auth-form .btn { margin-top: 4px; }
+
+.auth-or {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 15px;
+  gap: 12px;
+  color: var(--concrete);
+  font-size: 12px;
 }
+.auth-or::before,
+.auth-or::after { content: ''; flex: 1; border-top: 1px solid var(--rule); }
 
-.spotify-button:hover {
-  background-color: #19a449;
+.auth-stub-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--concrete); }
+.auth-stub-row a { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; }
+.auth-stub-row a:hover { text-decoration: underline; }
+
+@media (max-width: 960px) {
+  .auth__inner { flex-direction: column; justify-content: center; padding: 48px 20px 180px; }
+  .auth__stops { display: none; }
+  .auth__headline { font-size: 40px; line-height: 44px; }
 }
-
-.spotify-button i {
-  font-size: 20px;
-}
-
-.demo-button {
-  width: 100%;
-  padding: 12px;
-  background-color: #333;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-  margin-bottom: 20px;
-}
-
-.demo-button:hover {
-  background-color: #444;
-}
-
-.auth-footer {
-  text-align: center;
-  color: #666;
-  font-size: 14px;
-}
-
-.auth-footer a {
-  color: #1DB954;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.auth-footer a:hover {
-  text-decoration: underline;
-}
-
-/* Responsive adjustments */
 @media (max-width: 480px) {
-  .auth-card {
-    padding: 25px 20px;
-  }
-  
-  .auth-logo h1 {
-    font-size: 24px;
-  }
-  
-  .auth-title {
-    font-size: 20px;
-  }
-  
-  .form-group input,
-  .auth-button,
-  .spotify-button,
-  .demo-button {
-    padding: 10px;
-    font-size: 14px;
-  }
+  .ticket__body, .ticket__stub { padding-left: 24px; padding-right: 24px; }
+  .auth-form__row { grid-template-columns: 1fr; }
 }
+
+/* Dev-only login with the seeded test account (services/devAccount.js). */
+.auth-dev { border-style: dashed; text-transform: none; font-family: var(--font-text); font-weight: 600; font-size: 14px; }
